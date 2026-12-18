@@ -1,0 +1,6 @@
+{
+  "name": "MCU NEXUS",
+  "description": "An interactive Marvel Cinematic Universe digital encyclopedia featuring dynamic production themes, chronological timelines, 3D Multiverse Explorer, character relationship maps, watch guides, and NEXUS AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

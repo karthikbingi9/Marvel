@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>/</loc><priority>1.0</priority></url>
+  <url><loc>/directory</loc><priority>0.9</priority></url>
+  <url><loc>/timeline</loc><priority>0.9</priority></url>
+  <url><loc>/characters</loc><priority>0.9</priority></url>
+  <url><loc>/events</loc><priority>0.8</priority></url>
+  <url><loc>/multiverse</loc><priority>0.9</priority></url>
+  <url><loc>/artifacts</loc><priority>0.8</priority></url>
+  <url><loc>/locations</loc><priority>0.8</priority></url>
+  <url><loc>/watch-guide</loc><priority>0.9</priority></url>
+  <url><loc>/upcoming</loc><priority>0.8</priority></url>
+  <url><loc>/interactive</loc><priority>0.8</priority></url>
+  <url><loc>/nexus-ai</loc><priority>0.8</priority></url>
+</urlset>
