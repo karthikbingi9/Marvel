@@ -1,14 +1,17 @@
 import type {
   Artifact,
   Character,
+  ComicsComparison,
   LocationOrOrg,
   MultiverseNode,
+  MysteryEntry,
   Production,
   ProductionType,
   TimelineEvent,
   UpcomingProject,
   WatchOrderGuide,
 } from '../types/mcu';
+import type { SpoilerMode } from './indexedDbStorage';
 
 export interface McuDataset {
   productions: Production[];
@@ -753,3 +756,227 @@ export function validateMcuDatabase(dataset: McuDataset): DatabaseValidationRepo
     },
   };
 }
+
+export interface SpoilerEvaluationPolicy {
+  mode: SpoilerMode;
+  watchedIds: string[];
+  boundarySlug: string | null;
+  productions: Production[];
+}
+
+/**
+ * Evaluates whether a production's plot/twist/post-credit spoilers should be masked.
+ * - 'all-spoilers': always unmasked (returns false)
+ * - 'spoiler-free': always masked unless user explicitly wants spoilers (returns true)
+ * - 'watched-only': unmasked if watched OR if at/before selected viewing boundary
+ */
+export function isProductionSpoiledByPolicy(
+  prod: Production,
+  policy: SpoilerEvaluationPolicy
+): boolean {
+  if (policy.mode === 'all-spoilers') return false;
+  if (policy.mode === 'spoiler-free') return true;
+
+  if (policy.watchedIds.includes(prod.id)) return false;
+
+  if (policy.boundarySlug) {
+    const boundary = policy.productions.find((p) => p.slug === policy.boundarySlug);
+    if (boundary) {
+      if (
+        boundary.chronologicalOrder !== null &&
+        prod.chronologicalOrder !== null &&
+        prod.chronologicalOrder <= boundary.chronologicalOrder
+      ) {
+        return false;
+      }
+      if (
+        boundary.releaseDate &&
+        prod.releaseDate &&
+        prod.releaseDate <= boundary.releaseDate
+      ) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
+export interface PostCreditEntry {
+  id: string;
+  productionId: string;
+  productionSlug: string;
+  productionTitle: string;
+  phase: string;
+  releaseDate: string;
+  releaseYear: number | null;
+  chronologicalOrder: number | null;
+  sceneOrder: string;
+  sceneType: 'Mid-Credits' | 'Post-Credits' | 'Teaser / Finale Tag';
+  description: string;
+  significance: string;
+  resolutionStatus: 'Paid Off' | 'Pending Payoff' | 'Comedic / Self-Contained';
+  accentColor: string;
+  linkedMysteries: string[];
+}
+
+export function buildPostCreditIndex(
+  productions: Production[],
+  mysteries: MysteryEntry[] = []
+): PostCreditEntry[] {
+  const entries: PostCreditEntry[] = [];
+
+  for (const p of productions) {
+    p.postCreditScenes.forEach((pcs, idx) => {
+      const lowerOrder = pcs.order.toLowerCase();
+      const sceneType: PostCreditEntry['sceneType'] = lowerOrder.includes('mid')
+        ? 'Mid-Credits'
+        : lowerOrder.includes('post') || lowerOrder.includes('end')
+          ? 'Post-Credits'
+          : 'Teaser / Finale Tag';
+
+      const sigLower = `${pcs.description} ${pcs.significance}`.toLowerCase();
+      const matchingMysteries = mysteries
+        .filter((m) => m.relatedProductionSlugs.includes(p.slug))
+        .map((m) => m.slug);
+
+      let resolutionStatus: PostCreditEntry['resolutionStatus'] = 'Paid Off';
+      if (
+        sigLower.includes('comedic') ||
+        sigLower.includes('humor') ||
+        sigLower.includes('shawarma') ||
+        sigLower.includes('patience') ||
+        sigLower.includes('musical') ||
+        sigLower.includes('ant playing')
+      ) {
+        resolutionStatus = 'Comedic / Self-Contained';
+      } else if (
+        matchingMysteries.some((ms) => {
+          const mysteryObj = mysteries.find((m) => m.slug === ms);
+          return mysteryObj?.resolutionStatus === 'Unresolved';
+        }) ||
+        p.releaseYear === null ||
+        (p.releaseYear >= 2021 &&
+          (sigLower.includes('incursion') ||
+            sigLower.includes('beacon') ||
+            sigLower.includes('doom') ||
+            sigLower.includes('franklin') ||
+            sigLower.includes('monica') ||
+            sigLower.includes('symbiote') ||
+            sigLower.includes('doomsday') ||
+            sigLower.includes('power broker') ||
+            sigLower.includes('starfox')))
+      ) {
+        resolutionStatus = 'Pending Payoff';
+      }
+
+      entries.push({
+        id: `${p.id}-pcs-${idx}`,
+        productionId: p.id,
+        productionSlug: p.slug,
+        productionTitle: p.title,
+        phase: p.phase,
+        releaseDate: p.releaseDate,
+        releaseYear: p.releaseYear,
+        chronologicalOrder: p.chronologicalOrder,
+        sceneOrder: pcs.order,
+        sceneType,
+        description: pcs.description,
+        significance: pcs.significance,
+        resolutionStatus,
+        accentColor: p.theme.primary,
+        linkedMysteries: matchingMysteries,
+      });
+    });
+  }
+
+  return entries.sort((a, b) => (a.releaseDate || '9999').localeCompare(b.releaseDate || '9999'));
+}
+
+export interface DatabaseCoverageReport {
+  generatedAt: string;
+  validation: DatabaseValidationReport;
+  counts: {
+    productions: number;
+    characters: number;
+    events: number;
+    multiverseNodes: number;
+    artifacts: number;
+    locations: number;
+    upcoming: number;
+    postCreditScenes: number;
+    mysteries: number;
+    comicsComparisons: number;
+  };
+  completeness: {
+    productionsWithPlot: number;
+    productionsWithSources: number;
+    productionsWithSeasonsOrRuntime: number;
+    charactersWithStats: number;
+    charactersWithTimeline: number;
+    resolvedMysteries: number;
+    unresolvedMysteries: number;
+  };
+  researchGaps: string[];
+}
+
+export function generateDatabaseCoverageReport(
+  dataset: McuDataset,
+  mysteries: MysteryEntry[],
+  comparisons: ComicsComparison[]
+): DatabaseCoverageReport {
+  const validation = validateMcuDatabase(dataset);
+  const postCredits = buildPostCreditIndex(dataset.productions, mysteries);
+  const researchGaps: string[] = [];
+
+  for (const p of dataset.productions) {
+    if (p.status === 'Released' && !p.boxOffice && p.type === 'movie') {
+      researchGaps.push(`Movie "${p.title}" is missing boxOffice revenue entry.`);
+    }
+    if (p.sources.length === 0) {
+      researchGaps.push(`Production "${p.title}" has no cited reference source.`);
+    }
+  }
+
+  for (const ch of dataset.characters) {
+    if (ch.personalTimeline.length === 0) {
+      researchGaps.push(`Character "${ch.name}" has an empty personalTimeline.`);
+    }
+  }
+
+  for (const u of dataset.upcoming) {
+    if (!u.releaseTimestamp) {
+      researchGaps.push(`Upcoming title "${u.title}" lacks a locked releaseTimestamp (${u.releaseDate}).`);
+    }
+  }
+
+  return {
+    generatedAt: new Date().toISOString(),
+    validation,
+    counts: {
+      productions: dataset.productions.length,
+      characters: dataset.characters.length,
+      events: dataset.events.length,
+      multiverseNodes: dataset.multiverseNodes.length,
+      artifacts: dataset.artifacts.length,
+      locations: dataset.locations.length,
+      upcoming: dataset.upcoming.length,
+      postCreditScenes: postCredits.length,
+      mysteries: mysteries.length,
+      comicsComparisons: comparisons.length,
+    },
+    completeness: {
+      productionsWithPlot: dataset.productions.filter((p) => p.detailedPlot.trim().length > 40).length,
+      productionsWithSources: dataset.productions.filter((p) => p.sources.length > 0).length,
+      productionsWithSeasonsOrRuntime: dataset.productions.filter(
+        (p) => (p.runtimeMinutes ?? 0) > 0 || (p.seasons?.length ?? 0) > 0
+      ).length,
+      charactersWithStats: dataset.characters.filter((c) => c.powerStats.intelligence > 0).length,
+      charactersWithTimeline: dataset.characters.filter((c) => c.personalTimeline.length > 0).length,
+      resolvedMysteries: mysteries.filter((m) => m.resolutionStatus !== 'Unresolved').length,
+      unresolvedMysteries: mysteries.filter((m) => m.resolutionStatus === 'Unresolved').length,
+    },
+    researchGaps,
+  };
+}
+

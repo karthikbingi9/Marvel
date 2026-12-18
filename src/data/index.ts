@@ -11,6 +11,14 @@ import {
   TRIVIA_QUESTIONS,
   MCU_FACTS,
 } from './guides_interactive';
+import {
+  MCU_MYSTERIES,
+  COMICS_COMPARISONS,
+  INFINITY_STONE_ERAS,
+  TECH_EVOLUTION_TIMELINE,
+  CHARACTER_FAMILY_TREES,
+  MCU_NEWS_UPDATES,
+} from './mysteries_comics';
 import type { Production } from '../types/mcu';
 
 export const PRODUCTIONS: Production[] = [
@@ -30,4 +38,10 @@ export {
   WATCH_ORDER_GUIDES,
   TRIVIA_QUESTIONS,
   MCU_FACTS,
+  MCU_MYSTERIES,
+  COMICS_COMPARISONS,
+  INFINITY_STONE_ERAS,
+  TECH_EVOLUTION_TIMELINE,
+  CHARACTER_FAMILY_TREES,
+  MCU_NEWS_UPDATES,
 };

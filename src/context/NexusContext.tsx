@@ -1,5 +1,27 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { PRODUCTIONS } from '../data/index';
+import type { Production } from '../types/mcu';
+import {
+  clearLibraryIndexedDB,
+  createDefaultLibraryState,
+  loadLibraryFromIndexedDB,
+  parseImportedUserLibrary,
+  saveLibraryToIndexedDB,
+  type CustomWatchlist,
+  type NexusUserLibraryState,
+  type SpoilerMode,
+  type ThemePreference,
+} from '../utils/indexedDbStorage';
+import { hexToRgba, isProductionSpoiledByPolicy } from '../utils/mcuLogic';
+
+export type { CustomWatchlist, SpoilerMode, ThemePreference };
 
 export interface ActiveThemeTokens {
   primary: string;
@@ -15,23 +37,32 @@ export const DEFAULT_NEXUS_THEME: ActiveThemeTokens = {
   label: 'MCU Nexus Crimson & Gold',
 };
 
-export interface CustomWatchlist {
-  id: string;
-  name: string;
-  productionIds: string[];
-}
-
 export interface NexusContextValue {
   route: string;
   navigate: (to: string) => void;
   colorMode: 'dark' | 'light';
+  themePreference: ThemePreference;
+  setThemePreference: (pref: ThemePreference) => void;
   toggleColorMode: () => void;
+  lowPerfMode: boolean;
+  setLowPerfMode: (enabled: boolean) => void;
+  cinematicEffectsEnabled: boolean;
+  setCinematicEffectsEnabled: (enabled: boolean) => void;
   activeTheme: ActiveThemeTokens;
   setActiveTheme: (theme: ActiveThemeTokens | null) => void;
+  spoilerMode: SpoilerMode;
+  setSpoilerMode: (mode: SpoilerMode) => void;
+  viewingBoundarySlug: string | null;
+  setViewingBoundarySlug: (slug: string | null) => void;
   spoilerProtection: boolean;
   setSpoilerProtection: (enabled: boolean) => void;
+  isProductionSpoiled: (prod: Production) => boolean;
+  isSlugSpoiled: (slug: string) => boolean;
   watchedIds: string[];
   toggleWatched: (id: string) => void;
+  watchedEpisodes: Record<string, string[]>;
+  toggleWatchedEpisode: (prodId: string, episodeKey: string) => void;
+  markAllEpisodesWatched: (prodId: string, episodeKeys: string[]) => void;
   watchlistIds: string[];
   toggleWatchlist: (id: string) => void;
   favoriteIds: string[];
@@ -45,76 +76,77 @@ export interface NexusContextValue {
   addRecentSearch: (q: string) => void;
   recentlyViewedSlugs: string[];
   recordViewedSlug: (slug: string) => void;
+  weeklyHoursGoal: number;
+  setWeeklyHoursGoal: (hours: number) => void;
+  lastActivityRoute: string | null;
+  storageBackend: 'IndexedDB' | 'Fallback';
+  exportLibraryJson: () => string;
+  importLibraryJson: (raw: string) => { ok: true } | { ok: false; error: string };
+  clearUserLibrary: () => Promise<void>;
   isSearchOpen: boolean;
   setIsSearchOpen: (open: boolean) => void;
 }
 
 const NexusContext = createContext<NexusContextValue | null>(null);
 
-function readJsonStorage<T>(key: string, fallback: T): T {
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function writeJsonStorage(key: string, val: unknown): void {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(val));
-  } catch {
-    // ignore storage quota failures
-  }
-}
+const DEFAULT_RANKING_IDS = PRODUCTIONS.filter((p) => p.type === 'movie')
+  .slice(0, 12)
+  .map((p) => p.id);
 
 export function NexusProvider({ children }: { children: React.ReactNode }) {
   const [route, setRoute] = useState<string>(() => {
     return window.location.pathname + window.location.search;
   });
 
-  const [colorMode, setColorMode] = useState<'dark' | 'light'>(() => {
-    const saved = readJsonStorage<'dark' | 'light'>('mcu-nexus-color-mode', 'dark');
-    return saved === 'light' ? 'light' : 'dark';
-  });
-
+  const [library, setLibrary] = useState<NexusUserLibraryState>(() =>
+    createDefaultLibraryState(DEFAULT_RANKING_IDS)
+  );
+  const [hydrated, setHydrated] = useState(false);
+  const [storageBackend, setStorageBackend] = useState<'IndexedDB' | 'Fallback'>('IndexedDB');
+  const [systemDark, setSystemDark] = useState<boolean>(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: light)').matches
+      ? false
+      : true
+  );
   const [activeTheme, setActiveThemeState] = useState<ActiveThemeTokens>(DEFAULT_NEXUS_THEME);
-  const [spoilerProtection, setSpoilerProtectionState] = useState<boolean>(() =>
-    readJsonStorage<boolean>('mcu-nexus-spoiler-guard', true)
-  );
-  const [watchedIds, setWatchedIds] = useState<string[]>(() =>
-    readJsonStorage<string[]>('mcu-nexus-watched', ['prod-iron-man', 'prod-the-avengers'])
-  );
-  const [watchlistIds, setWatchlistIds] = useState<string[]>(() =>
-    readJsonStorage<string[]>('mcu-nexus-watchlist', ['prod-thunderbolts', 'prod-fantastic-four'])
-  );
-  const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
-    readJsonStorage<string[]>('mcu-nexus-favorites', ['prod-endgame', 'prod-infinity-war'])
-  );
-  const [customRankings, setCustomRankingsState] = useState<string[]>(() =>
-    readJsonStorage<string[]>(
-      'mcu-nexus-rankings',
-      PRODUCTIONS.filter((p) => p.type === 'movie').slice(0, 12).map((p) => p.id)
-    )
-  );
-  const [customWatchlists, setCustomWatchlists] = useState<CustomWatchlist[]>(() =>
-    readJsonStorage<CustomWatchlist[]>('mcu-nexus-custom-lists', [
-      {
-        id: 'list-essential-rewatch',
-        name: 'Weekend Endgame Rewatch',
-        productionIds: ['prod-cap-winter-soldier', 'prod-infinity-war', 'prod-endgame'],
-      },
-    ])
-  );
-  const [recentSearches, setRecentSearches] = useState<string[]>(() =>
-    readJsonStorage<string[]>('mcu-nexus-recent-searches', ['Infinity Stones', 'Loki', 'Earth-828'])
-  );
-  const [recentlyViewedSlugs, setRecentlyViewedSlugs] = useState<string[]>(() =>
-    readJsonStorage<string[]>('mcu-nexus-recently-viewed', ['iron-man', 'avengers-endgame', 'the-fantastic-four-first-steps'])
-  );
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
-  // Sync dark/light class on <html>
+  // Hydrate from IndexedDB on mount (local-first without registration)
+  useEffect(() => {
+    let cancelled = false;
+    const initial = createDefaultLibraryState(DEFAULT_RANKING_IDS);
+    loadLibraryFromIndexedDB(initial).then(({ state, backend }) => {
+      if (cancelled) return;
+      setLibrary(state);
+      setStorageBackend(backend);
+      setHydrated(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Persist to IndexedDB whenever library changes after hydration
+  useEffect(() => {
+    if (!hydrated) return;
+    void saveLibraryToIndexedDB(library);
+  }, [library, hydrated]);
+
+  // System color-scheme listener
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    setSystemDark(mq.matches);
+    const listener = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener('change', listener);
+    return () => mq.removeEventListener('change', listener);
+  }, []);
+
+  const colorMode: 'dark' | 'light' = useMemo(() => {
+    if (library.themePreference === 'system') return systemDark ? 'dark' : 'light';
+    return library.themePreference;
+  }, [library.themePreference, systemDark]);
+
+  // Sync dark/light + low-perf-mode class on <html>
   useEffect(() => {
     const root = document.documentElement;
     if (colorMode === 'dark') {
@@ -122,15 +154,22 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
     } else {
       root.classList.remove('dark');
     }
-    writeJsonStorage('mcu-nexus-color-mode', colorMode);
-  }, [colorMode]);
+    if (library.lowPerfMode) {
+      root.classList.add('low-perf-mode');
+    } else {
+      root.classList.remove('low-perf-mode');
+    }
+  }, [colorMode, library.lowPerfMode]);
 
-  // Sync dynamic movie/series/character CSS variables
+  // Sync dynamic movie/series/character CSS tokens
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty('--accent-primary', activeTheme.primary);
     root.style.setProperty('--accent-secondary', activeTheme.secondary);
     root.style.setProperty('--accent-glow', activeTheme.surfaceGlow);
+    root.style.setProperty('--accent-border', hexToRgba(activeTheme.primary, 0.42));
+    root.style.setProperty('--accent-timeline', hexToRgba(activeTheme.secondary, 0.56));
+    root.style.setProperty('--accent-highlight', hexToRgba(activeTheme.primary, 0.16));
   }, [activeTheme]);
 
   // Browser history popstate + global Ctrl/Cmd+K shortcut
@@ -158,67 +197,148 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
       window.history.pushState({}, '', to);
       setRoute(to);
     }
+    setLibrary((prev) => ({ ...prev, lastActivityRoute: to }));
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
+  const setThemePreference = useCallback((themePreference: ThemePreference) => {
+    setLibrary((prev) => ({ ...prev, themePreference }));
+  }, []);
+
   const toggleColorMode = useCallback(() => {
-    setColorMode((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setLibrary((prev) => {
+      const currentEffective =
+        prev.themePreference === 'system' ? (systemDark ? 'dark' : 'light') : prev.themePreference;
+      return { ...prev, themePreference: currentEffective === 'dark' ? 'light' : 'dark' };
+    });
+  }, [systemDark]);
+
+  const setLowPerfMode = useCallback((lowPerfMode: boolean) => {
+    setLibrary((prev) => ({ ...prev, lowPerfMode }));
+  }, []);
+
+  const setCinematicEffectsEnabled = useCallback((cinematicEffectsEnabled: boolean) => {
+    setLibrary((prev) => ({ ...prev, cinematicEffectsEnabled }));
   }, []);
 
   const setActiveTheme = useCallback((theme: ActiveThemeTokens | null) => {
     setActiveThemeState(theme ?? DEFAULT_NEXUS_THEME);
   }, []);
 
-  const setSpoilerProtection = useCallback((enabled: boolean) => {
-    setSpoilerProtectionState(enabled);
-    writeJsonStorage('mcu-nexus-spoiler-guard', enabled);
+  const setSpoilerMode = useCallback((spoilerMode: SpoilerMode) => {
+    setLibrary((prev) => ({ ...prev, spoilerMode }));
   }, []);
 
+  const setViewingBoundarySlug = useCallback((viewingBoundarySlug: string | null) => {
+    setLibrary((prev) => ({ ...prev, viewingBoundarySlug }));
+  }, []);
+
+  const setSpoilerProtection = useCallback((enabled: boolean) => {
+    setLibrary((prev) => ({
+      ...prev,
+      spoilerMode: enabled ? 'spoiler-free' : 'all-spoilers',
+    }));
+  }, []);
+
+  const prodBySlug = useMemo(() => new Map(PRODUCTIONS.map((p) => [p.slug, p])), []);
+
+  const isProductionSpoiled = useCallback(
+    (prod: Production) =>
+      isProductionSpoiledByPolicy(prod, {
+        mode: library.spoilerMode,
+        watchedIds: library.watchedIds,
+        boundarySlug: library.viewingBoundarySlug,
+        productions: PRODUCTIONS,
+      }),
+    [library.spoilerMode, library.watchedIds, library.viewingBoundarySlug]
+  );
+
+  const isSlugSpoiled = useCallback(
+    (slug: string) => {
+      const prod = prodBySlug.get(slug);
+      if (!prod) return library.spoilerMode === 'spoiler-free';
+      return isProductionSpoiled(prod);
+    },
+    [prodBySlug, library.spoilerMode, isProductionSpoiled]
+  );
+
   const toggleWatched = useCallback((id: string) => {
-    setWatchedIds((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      writeJsonStorage('mcu-nexus-watched', next);
-      return next;
+    setLibrary((prev) => ({
+      ...prev,
+      watchedIds: prev.watchedIds.includes(id)
+        ? prev.watchedIds.filter((x) => x !== id)
+        : [...prev.watchedIds, id],
+    }));
+  }, []);
+
+  const toggleWatchedEpisode = useCallback((prodId: string, episodeKey: string) => {
+    setLibrary((prev) => {
+      const current = prev.watchedEpisodes[prodId] ?? [];
+      const nextList = current.includes(episodeKey)
+        ? current.filter((x) => x !== episodeKey)
+        : [...current, episodeKey];
+      return {
+        ...prev,
+        watchedEpisodes: {
+          ...prev.watchedEpisodes,
+          [prodId]: nextList,
+        },
+      };
     });
+  }, []);
+
+  const markAllEpisodesWatched = useCallback((prodId: string, episodeKeys: string[]) => {
+    setLibrary((prev) => ({
+      ...prev,
+      watchedEpisodes: {
+        ...prev.watchedEpisodes,
+        [prodId]: episodeKeys,
+      },
+      watchedIds:
+        episodeKeys.length > 0 && !prev.watchedIds.includes(prodId)
+          ? [...prev.watchedIds, prodId]
+          : prev.watchedIds,
+    }));
   }, []);
 
   const toggleWatchlist = useCallback((id: string) => {
-    setWatchlistIds((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      writeJsonStorage('mcu-nexus-watchlist', next);
-      return next;
-    });
+    setLibrary((prev) => ({
+      ...prev,
+      watchlistIds: prev.watchlistIds.includes(id)
+        ? prev.watchlistIds.filter((x) => x !== id)
+        : [...prev.watchlistIds, id],
+    }));
   }, []);
 
   const toggleFavorite = useCallback((id: string) => {
-    setFavoriteIds((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      writeJsonStorage('mcu-nexus-favorites', next);
-      return next;
-    });
+    setLibrary((prev) => ({
+      ...prev,
+      favoriteIds: prev.favoriteIds.includes(id)
+        ? prev.favoriteIds.filter((x) => x !== id)
+        : [...prev.favoriteIds, id],
+    }));
   }, []);
 
-  const setCustomRankings = useCallback((ids: string[]) => {
-    setCustomRankingsState(ids);
-    writeJsonStorage('mcu-nexus-rankings', ids);
+  const setCustomRankings = useCallback((customRankings: string[]) => {
+    setLibrary((prev) => ({ ...prev, customRankings }));
   }, []);
 
   const addCustomWatchlist = useCallback((name: string) => {
     const trimmed = name.trim();
     if (!trimmed) return;
-    setCustomWatchlists((prev) => {
-      const next = [
-        ...prev,
+    setLibrary((prev) => ({
+      ...prev,
+      customWatchlists: [
+        ...prev.customWatchlists,
         { id: `list-${Date.now()}`, name: trimmed, productionIds: [] },
-      ];
-      writeJsonStorage('mcu-nexus-custom-lists', next);
-      return next;
-    });
+      ],
+    }));
   }, []);
 
   const toggleProductionInCustomWatchlist = useCallback((listId: string, prodId: string) => {
-    setCustomWatchlists((prev) => {
-      const next = prev.map((list) => {
+    setLibrary((prev) => ({
+      ...prev,
+      customWatchlists: prev.customWatchlists.map((list) => {
         if (list.id !== listId) return list;
         const exists = list.productionIds.includes(prodId);
         return {
@@ -227,28 +347,73 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
             ? list.productionIds.filter((x) => x !== prodId)
             : [...list.productionIds, prodId],
         };
-      });
-      writeJsonStorage('mcu-nexus-custom-lists', next);
-      return next;
-    });
+      }),
+    }));
   }, []);
 
   const addRecentSearch = useCallback((q: string) => {
     const clean = q.trim();
     if (!clean) return;
-    setRecentSearches((prev) => {
-      const next = [clean, ...prev.filter((item) => item.toLowerCase() !== clean.toLowerCase())].slice(0, 6);
-      writeJsonStorage('mcu-nexus-recent-searches', next);
-      return next;
-    });
+    setLibrary((prev) => ({
+      ...prev,
+      recentSearches: [
+        clean,
+        ...prev.recentSearches.filter((item) => item.toLowerCase() !== clean.toLowerCase()),
+      ].slice(0, 6),
+    }));
   }, []);
 
   const recordViewedSlug = useCallback((slug: string) => {
-    setRecentlyViewedSlugs((prev) => {
-      const next = [slug, ...prev.filter((s) => s !== slug)].slice(0, 8);
-      writeJsonStorage('mcu-nexus-recently-viewed', next);
-      return next;
-    });
+    setLibrary((prev) => ({
+      ...prev,
+      recentlyViewedSlugs: [
+        slug,
+        ...prev.recentlyViewedSlugs.filter((s) => s !== slug),
+      ].slice(0, 8),
+    }));
+  }, []);
+
+  const setWeeklyHoursGoal = useCallback((weeklyHoursGoal: number) => {
+    setLibrary((prev) => ({
+      ...prev,
+      weeklyHoursGoal: Math.max(1, Math.min(60, Math.round(weeklyHoursGoal))),
+    }));
+  }, []);
+
+  const exportLibraryJson = useCallback(() => {
+    return JSON.stringify(library, null, 2);
+  }, [library]);
+
+  const importLibraryJson = useCallback((raw: string): { ok: true } | { ok: false; error: string } => {
+    const result = parseImportedUserLibrary(raw, createDefaultLibraryState(DEFAULT_RANKING_IDS));
+    if (result.ok === false) return { ok: false, error: result.error };
+    setLibrary(result.data);
+    return { ok: true };
+  }, []);
+
+  const clearUserLibrary = useCallback(async () => {
+    await clearLibraryIndexedDB();
+    const fresh: NexusUserLibraryState = {
+      schemaVersion: 2,
+      themePreference: 'system',
+      lowPerfMode: false,
+      cinematicEffectsEnabled: true,
+      spoilerMode: 'spoiler-free',
+      viewingBoundarySlug: null,
+      watchedIds: [],
+      watchedEpisodes: {},
+      watchlistIds: [],
+      favoriteIds: [],
+      customRankings: DEFAULT_RANKING_IDS,
+      customWatchlists: [],
+      recentSearches: [],
+      recentlyViewedSlugs: [],
+      weeklyHoursGoal: 4,
+      lastActivityRoute: null,
+      lastUpdatedAt: new Date().toISOString(),
+    };
+    setLibrary(fresh);
+    await saveLibraryToIndexedDB(fresh);
   }, []);
 
   const value = useMemo<NexusContextValue>(
@@ -256,26 +421,48 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
       route,
       navigate,
       colorMode,
+      themePreference: library.themePreference,
+      setThemePreference,
       toggleColorMode,
+      lowPerfMode: library.lowPerfMode,
+      setLowPerfMode,
+      cinematicEffectsEnabled: library.cinematicEffectsEnabled,
+      setCinematicEffectsEnabled,
       activeTheme,
       setActiveTheme,
-      spoilerProtection,
+      spoilerMode: library.spoilerMode,
+      setSpoilerMode,
+      viewingBoundarySlug: library.viewingBoundarySlug,
+      setViewingBoundarySlug,
+      spoilerProtection: library.spoilerMode !== 'all-spoilers',
       setSpoilerProtection,
-      watchedIds,
+      isProductionSpoiled,
+      isSlugSpoiled,
+      watchedIds: library.watchedIds,
       toggleWatched,
-      watchlistIds,
+      watchedEpisodes: library.watchedEpisodes,
+      toggleWatchedEpisode,
+      markAllEpisodesWatched,
+      watchlistIds: library.watchlistIds,
       toggleWatchlist,
-      favoriteIds,
+      favoriteIds: library.favoriteIds,
       toggleFavorite,
-      customRankings,
+      customRankings: library.customRankings,
       setCustomRankings,
-      customWatchlists,
+      customWatchlists: library.customWatchlists,
       addCustomWatchlist,
       toggleProductionInCustomWatchlist,
-      recentSearches,
+      recentSearches: library.recentSearches,
       addRecentSearch,
-      recentlyViewedSlugs,
+      recentlyViewedSlugs: library.recentlyViewedSlugs,
       recordViewedSlug,
+      weeklyHoursGoal: library.weeklyHoursGoal,
+      setWeeklyHoursGoal,
+      lastActivityRoute: library.lastActivityRoute,
+      storageBackend,
+      exportLibraryJson,
+      importLibraryJson,
+      clearUserLibrary,
       isSearchOpen,
       setIsSearchOpen,
     }),
@@ -283,26 +470,33 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
       route,
       navigate,
       colorMode,
+      library,
+      setThemePreference,
       toggleColorMode,
+      setLowPerfMode,
+      setCinematicEffectsEnabled,
       activeTheme,
       setActiveTheme,
-      spoilerProtection,
+      setSpoilerMode,
+      setViewingBoundarySlug,
       setSpoilerProtection,
-      watchedIds,
+      isProductionSpoiled,
+      isSlugSpoiled,
       toggleWatched,
-      watchlistIds,
+      toggleWatchedEpisode,
+      markAllEpisodesWatched,
       toggleWatchlist,
-      favoriteIds,
       toggleFavorite,
-      customRankings,
       setCustomRankings,
-      customWatchlists,
       addCustomWatchlist,
       toggleProductionInCustomWatchlist,
-      recentSearches,
       addRecentSearch,
-      recentlyViewedSlugs,
       recordViewedSlug,
+      setWeeklyHoursGoal,
+      storageBackend,
+      exportLibraryJson,
+      importLibraryJson,
+      clearUserLibrary,
       isSearchOpen,
       setIsSearchOpen,
     ]

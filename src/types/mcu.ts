@@ -323,3 +323,122 @@ export interface McuFact {
   productionSlug: string;
   category: string;
 }
+
+export interface MysteryEntry {
+  id: string;
+  slug: string;
+  title: string;
+  category:
+    | 'Cosmic & Multiverse'
+    | 'Artifacts & Technology'
+    | 'Character Fates'
+    | 'Organizations & Geopolitics'
+    | 'Post-Credit Tease';
+  resolutionStatus: 'Unresolved' | 'Partially Addressed' | 'Resolved';
+  firstAppearanceSlug: string;
+  involvedCharacterSlugs: string[];
+  relatedProductionSlugs: string[];
+  background: string;
+  latestDevelopment: string;
+  verifiedFacts: string[];
+  reasonableInterpretations: string[];
+  fanSpeculation: string[];
+  outstandingQuestions: string[];
+  accentColor: string;
+  lastVerified: string;
+}
+
+export interface ComicsComparison {
+  id: string;
+  slug: string;
+  topic: string;
+  category:
+    | 'Character Origin'
+    | 'Power Set'
+    | 'Costume & Tech'
+    | 'Relationship'
+    | 'Storyline Arc'
+    | 'Organization'
+    | 'Event'
+    | 'Artifact';
+  mcuTitle: string;
+  comicTitle: string;
+  comicRunCitation: string;
+  comicContinuity: string;
+  mcuImplementation: string;
+  comicOrigin: string;
+  keyDivergences: string[];
+  preservedThemes: string[];
+  relatedProductionSlugs: string[];
+  relatedCharacterSlugs: string[];
+  accentColor: string;
+}
+
+export interface InfinityStonePlacement {
+  stoneSlug: string;
+  stoneName: string;
+  color: string;
+  container: string;
+  holder: string;
+  location: string;
+  confidence: DateConfidence;
+  note: string;
+}
+
+export interface InfinityStoneEraSnapshot {
+  eraId: string;
+  eraLabel: string;
+  yearRange: string;
+  summary: string;
+  placements: InfinityStonePlacement[];
+}
+
+export interface TechEvolutionItem {
+  id: string;
+  family:
+    | 'Iron Man Armor'
+    | 'Arc Reactor'
+    | 'Wakandan Vibranium'
+    | 'Pym & Quantum'
+    | 'TVA Temporal'
+    | 'AI & Synthetic';
+  designation: string;
+  yearLabel: string;
+  productionSlug: string;
+  creator: string;
+  keyBreakthroughs: string[];
+  status: string;
+}
+
+export interface CharacterFamilyTree {
+  id: string;
+  lineageName: string;
+  rootSlug: string;
+  accentColor: string;
+  summary: string;
+  members: {
+    slug?: string;
+    name: string;
+    relation: string;
+    generation: number;
+    note: string;
+  }[];
+}
+
+export interface McuNewsItem {
+  id: string;
+  headline: string;
+  publishedDate: string;
+  category:
+    | 'Official Announcement'
+    | 'Credible Trade Report'
+    | 'Production Update'
+    | 'Rumored Development';
+  reliabilityTier: 'Official' | 'Credible Reporting' | 'Rumor / Speculation';
+  summary: string;
+  sourceName: string;
+  sourceUrl: string;
+  relatedSlugs: string[];
+  lastVerified: string;
+}
+

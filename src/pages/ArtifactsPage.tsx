@@ -1,12 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Gem, Shield } from 'lucide-react';
-import { ARTIFACTS, PRODUCTIONS } from '../data/index';
+import { Clock, Cpu, Gem, Shield } from 'lucide-react';
+import {
+  ARTIFACTS,
+  INFINITY_STONE_ERAS,
+  PRODUCTIONS,
+  TECH_EVOLUTION_TIMELINE,
+} from '../data/index';
 import { useNexus } from '../context/NexusContext';
 import { hexToRgba } from '../utils/mcuLogic';
 
 export function ArtifactsPage({ slug }: { slug?: string }) {
   const { navigate, setActiveTheme } = useNexus();
   const [selectedSlug, setSelectedSlug] = useState<string>(slug || ARTIFACTS[0].slug);
+  const [stoneEraId, setStoneEraId] = useState<string>(INFINITY_STONE_ERAS[0].eraId);
+  const [techFamily, setTechFamily] = useState<string>('All');
 
   useEffect(() => {
     if (slug) setSelectedSlug(slug);
@@ -238,6 +245,160 @@ export function ArtifactsPage({ slug }: { slug?: string }) {
           </div>
         </main>
       </div>
+
+      {/* CHRONOLOGICAL INFINITY STONE ERA TRACKER */}
+      <section className="liquid-glass rounded-3xl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-zinc-200 dark:border-white/10 pb-5">
+          <div>
+            <div className="text-xs font-mono-data uppercase tracking-widest text-zinc-500 flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5" />
+              <span>Chronological Provenance Ledger</span>
+            </div>
+            <h2 className="font-display font-bold text-2xl sm:text-3xl text-zinc-950 dark:text-white mt-1">
+              Infinity Stone Era Tracker
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {INFINITY_STONE_ERAS.map((eraItem) => (
+              <button
+                key={eraItem.eraId}
+                type="button"
+                onClick={() => setStoneEraId(eraItem.eraId)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                  stoneEraId === eraItem.eraId
+                    ? 'text-white'
+                    : 'bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-zinc-300'
+                }`}
+                style={
+                  stoneEraId === eraItem.eraId
+                    ? { backgroundColor: 'var(--accent-primary)' }
+                    : undefined
+                }
+              >
+                {eraItem.eraLabel} ({eraItem.yearRange})
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {(() => {
+          const activeEra =
+            INFINITY_STONE_ERAS.find((e) => e.eraId === stoneEraId) ?? INFINITY_STONE_ERAS[0];
+          return (
+            <div className="space-y-4">
+              <p className="text-sm text-zinc-600 dark:text-zinc-300">{activeEra.summary}</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {activeEra.placements.map((pl) => (
+                  <button
+                    key={`${activeEra.eraId}-${pl.stoneSlug}`}
+                    type="button"
+                    onClick={() => navigate(`/artifacts/${pl.stoneSlug}`)}
+                    className="rounded-2xl p-4 text-left bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/10 hover:bg-zinc-100 dark:hover:bg-white/[0.07] space-y-2"
+                  >
+                    <div className="flex items-center justify-between text-[11px] font-mono-data">
+                      <span className="font-bold flex items-center gap-1.5" style={{ color: pl.color }}>
+                        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: pl.color }} />
+                        {pl.stoneName}
+                      </span>
+                      <span className="text-zinc-500">{pl.confidence}</span>
+                    </div>
+                    <div className="text-xs text-zinc-900 dark:text-white font-semibold">
+                      Vessel: {pl.container}
+                    </div>
+                    <div className="text-xs text-zinc-600 dark:text-zinc-300">
+                      Holder: {pl.holder}
+                    </div>
+                    <div className="text-[11px] font-mono-data text-zinc-500">
+                      Location: {pl.location}
+                    </div>
+                    <p className="text-[11px] text-zinc-500 leading-relaxed">{pl.note}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+      </section>
+
+      {/* TECH & ARMOR EVOLUTION TIMELINE */}
+      <section className="liquid-glass rounded-3xl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-zinc-200 dark:border-white/10 pb-5">
+          <div>
+            <div className="text-xs font-mono-data uppercase tracking-widest text-zinc-500 flex items-center gap-1.5">
+              <Cpu className="w-3.5 h-3.5" />
+              <span>Stark, Wakanda, Pym & TVA Engineering</span>
+            </div>
+            <h2 className="font-display font-bold text-2xl sm:text-3xl text-zinc-950 dark:text-white mt-1">
+              Technology & Armor Evolution
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {['All', ...Array.from(new Set(TECH_EVOLUTION_TIMELINE.map((t) => t.family)))].map((fam) => (
+              <button
+                key={fam}
+                type="button"
+                onClick={() => setTechFamily(fam)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                  techFamily === fam
+                    ? 'text-white'
+                    : 'bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-zinc-300'
+                }`}
+                style={
+                  techFamily === fam ? { backgroundColor: 'var(--accent-primary)' } : undefined
+                }
+              >
+                {fam}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {TECH_EVOLUTION_TIMELINE.filter((t) => techFamily === 'All' || t.family === techFamily).map(
+            (tech) => {
+              const prod = PRODUCTIONS.find((p) => p.slug === tech.productionSlug);
+              return (
+                <div
+                  key={tech.id}
+                  className="rounded-2xl p-5 bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/10 flex flex-col justify-between space-y-3"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-[11px] font-mono-data text-zinc-500">
+                      <span>{tech.family}</span>
+                      <span>{tech.yearLabel}</span>
+                    </div>
+                    <h3 className="font-display font-bold text-base text-zinc-950 dark:text-white">
+                      {tech.designation}
+                    </h3>
+                    <div className="text-xs text-zinc-500">Creator: {tech.creator}</div>
+                    <ul className="list-disc pl-4 space-y-1 text-xs text-zinc-700 dark:text-zinc-300">
+                      {tech.keyBreakthroughs.map((kb) => (
+                        <li key={kb}>{kb}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="pt-3 border-t border-zinc-200 dark:border-white/10 flex items-center justify-between gap-2 text-[11px]">
+                    <span className="text-zinc-500 truncate">{tech.status}</span>
+                    {prod && (
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/productions/${prod.slug}`)}
+                        className="font-semibold hover:underline shrink-0"
+                        style={{ color: 'var(--accent-primary)' }}
+                      >
+                        {prod.title} →
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            }
+          )}
+        </div>
+      </section>
     </div>
   );
 }

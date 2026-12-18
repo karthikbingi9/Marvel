@@ -1,13 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Check, Clock, PlayCircle } from 'lucide-react';
+import { ArrowRight, Bookmark, Check, ChevronDown, ChevronUp, Clock, PlayCircle } from 'lucide-react';
 import { PRODUCTIONS, WATCH_ORDER_GUIDES } from '../data/index';
 import { useNexus } from '../context/NexusContext';
 import { formatRuntime, generateWatchPlan } from '../utils/mcuLogic';
 
 export function WatchGuidePage() {
-  const { navigate, watchedIds, toggleWatched } = useNexus();
+  const { navigate, watchedIds, toggleWatched, watchedEpisodes, toggleWatchedEpisode } = useNexus();
   const [selectedGuideId, setSelectedGuideId] = useState<string>(WATCH_ORDER_GUIDES[0].id);
   const [hoursBudget, setHoursBudget] = useState<number>(8);
+  const [expandedSeries, setExpandedSeries] = useState<Record<string, boolean>>({});
 
   const activeGuide = useMemo(
     () => WATCH_ORDER_GUIDES.find((g) => g.id === selectedGuideId) ?? WATCH_ORDER_GUIDES[0],
@@ -33,17 +34,28 @@ export function WatchGuidePage() {
 
   return (
     <div className="mx-auto max-w-[1420px] px-4 sm:px-6 pt-24 pb-20 space-y-8">
-      <div className="border-b border-zinc-200 dark:border-white/10 pb-6">
-        <div className="text-xs font-mono-data uppercase tracking-widest text-zinc-500">
-          {WATCH_ORDER_GUIDES.length} Curated Viewing Paths & Time-Budget Planner
+      <div className="border-b border-zinc-200 dark:border-white/10 pb-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <div className="text-xs font-mono-data uppercase tracking-widest text-zinc-500">
+            {WATCH_ORDER_GUIDES.length} Curated Viewing Paths & Time-Budget Planner
+          </div>
+          <h1 className="font-display font-bold text-3xl sm:text-5xl text-zinc-950 dark:text-white mt-1">
+            MCU Watch Guide & Progress Tracker
+          </h1>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-2 max-w-2xl">
+            Choose from 12 viewing orders—including release, chronological, character arcs, and
+            multiverse prerequisites—or track individual TV episodes and manage local backups.
+          </p>
         </div>
-        <h1 className="font-display font-bold text-3xl sm:text-5xl text-zinc-950 dark:text-white mt-1">
-          MCU Watch Guide & Progress Tracker
-        </h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-2 max-w-2xl">
-          Choose from 12 viewing orders—including release, chronological, character arcs, and
-          multiverse prerequisites—or generate a custom queue matched to your available hours.
-        </p>
+
+        <button
+          type="button"
+          onClick={() => navigate('/library')}
+          className="px-4 py-2 rounded-xl text-xs font-semibold liquid-glass flex items-center gap-1.5 shrink-0"
+        >
+          <Bookmark className="w-3.5 h-3.5" style={{ color: 'var(--accent-primary)' }} />
+          <span>My Library, Weekly Goal & Export</span>
+        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -172,65 +184,132 @@ export function WatchGuidePage() {
             {orderedProductions.map((prod, idx) => {
               const watched = watchedIds.includes(prod.id);
               const inBudget = budgetFitIds.has(prod.id);
+              const hasSeasons = Boolean(prod.seasons && prod.seasons.length > 0);
+              const isExpanded = Boolean(expandedSeries[prod.id]);
+              const loggedEps = watchedEpisodes[prod.id] ?? [];
+
               return (
                 <div
                   key={`${activeGuide.id}-${prod.id}`}
-                  className={`liquid-glass rounded-2xl p-4 flex items-center justify-between gap-4 ${
+                  className={`liquid-glass rounded-2xl p-4 space-y-3 ${
                     inBudget ? 'border-emerald-500/40' : ''
                   }`}
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <button
-                      type="button"
-                      onClick={() => toggleWatched(prod.id)}
-                      aria-label={`Toggle watched for ${prod.title}`}
-                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
-                        watched
-                          ? 'bg-emerald-600 border-transparent text-white'
-                          : 'border-zinc-300 dark:border-white/20 text-transparent hover:border-zinc-500'
-                      }`}
-                    >
-                      <Check className="w-4 h-4" />
-                    </button>
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => toggleWatched(prod.id)}
+                        aria-label={`Toggle watched for ${prod.title}`}
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
+                          watched
+                            ? 'bg-emerald-600 border-transparent text-white'
+                            : 'border-zinc-300 dark:border-white/20 text-transparent hover:border-zinc-500'
+                        }`}
+                      >
+                        <Check className="w-4 h-4" />
+                      </button>
 
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 text-[11px] font-mono-data text-zinc-500">
-                        <span>#{idx + 1}</span>
-                        <span>·</span>
-                        <span>{prod.phase}</span>
-                        <span>·</span>
-                        <span>{formatRuntime(prod.runtimeMinutes)}</span>
-                        {inBudget && !watched && (
-                          <>
-                            <span>·</span>
-                            <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                              Fits {hoursBudget}h Session
-                            </span>
-                          </>
-                        )}
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 text-[11px] font-mono-data text-zinc-500">
+                          <span>#{idx + 1}</span>
+                          <span>·</span>
+                          <span>{prod.phase}</span>
+                          <span>·</span>
+                          <span>{formatRuntime(prod.runtimeMinutes)}</span>
+                          {hasSeasons && (
+                            <>
+                              <span>·</span>
+                              <span>{loggedEps.length}/{prod.episodeCount ?? 0} eps</span>
+                            </>
+                          )}
+                          {inBudget && !watched && (
+                            <>
+                              <span>·</span>
+                              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                                Fits {hoursBudget}h Session
+                              </span>
+                            </>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/productions/${prod.slug}`)}
+                          className={`font-display font-bold text-base text-left hover:underline truncate block ${
+                            watched
+                              ? 'text-zinc-400 line-through'
+                              : 'text-zinc-950 dark:text-white'
+                          }`}
+                        >
+                          {prod.title}
+                        </button>
                       </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      {hasSeasons && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedSeries((prev) => ({
+                              ...prev,
+                              [prod.id]: !prev[prod.id],
+                            }))
+                          }
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-zinc-100 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 flex items-center gap-1"
+                        >
+                          <span>Episodes</span>
+                          {isExpanded ? (
+                            <ChevronUp className="w-3 h-3" />
+                          ) : (
+                            <ChevronDown className="w-3 h-3" />
+                          )}
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => navigate(`/productions/${prod.slug}`)}
-                        className={`font-display font-bold text-base text-left hover:underline truncate block ${
-                          watched
-                            ? 'text-zinc-400 line-through'
-                            : 'text-zinc-950 dark:text-white'
-                        }`}
+                        className="text-xs font-semibold text-zinc-500 hover:text-zinc-950 dark:hover:text-white flex items-center gap-1"
                       >
-                        {prod.title}
+                        <span className="hidden sm:inline">Dossier</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/productions/${prod.slug}`)}
-                    className="text-xs font-semibold text-zinc-500 hover:text-zinc-950 dark:hover:text-white shrink-0 flex items-center gap-1"
-                  >
-                    <span className="hidden sm:inline">Dossier</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  {hasSeasons && isExpanded && (
+                    <div className="pt-2 border-t border-zinc-200 dark:border-white/10 space-y-2">
+                      {prod.seasons!.map((season) => (
+                        <div key={season.seasonNumber} className="space-y-1">
+                          <div className="text-[10px] font-mono-data text-zinc-500">
+                            {season.title} ({season.year})
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {Array.from(
+                              { length: season.episodeCount },
+                              (_, i) => `S${season.seasonNumber}E${i + 1}`
+                            ).map((epKey) => {
+                              const done = loggedEps.includes(epKey);
+                              return (
+                                <button
+                                  key={epKey}
+                                  type="button"
+                                  onClick={() => toggleWatchedEpisode(prod.id, epKey)}
+                                  className={`px-2 py-0.5 rounded text-[11px] font-mono-data border ${
+                                    done
+                                      ? 'bg-emerald-600 border-transparent text-white'
+                                      : 'border-zinc-200 dark:border-white/15 text-zinc-600 dark:text-zinc-400'
+                                  }`}
+                                >
+                                  {epKey}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               );
             })}

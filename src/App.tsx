@@ -3,6 +3,8 @@ import { NexusProvider, useNexus } from './context/NexusContext';
 import { Navbar } from './components/Navbar';
 import { SearchCommandPalette } from './components/SearchCommandPalette';
 import { Footer } from './components/Footer';
+import { CursorGlassTracker } from './components/CursorGlassTracker';
+import { OfflineIndicator } from './components/OfflineIndicator';
 
 const HomePage = lazy(() =>
   import('./pages/HomePage').then((m) => ({ default: m.HomePage }))
@@ -46,6 +48,24 @@ const InteractiveHubPage = lazy(() =>
 );
 const NexusAiPage = lazy(() =>
   import('./pages/NexusAiPage').then((m) => ({ default: m.NexusAiPage }))
+);
+const NexusExplorerPage = lazy(() =>
+  import('./pages/NexusExplorerPage').then((m) => ({ default: m.NexusExplorerPage }))
+);
+const MysteriesPage = lazy(() =>
+  import('./pages/MysteriesPage').then((m) => ({ default: m.MysteriesPage }))
+);
+const PostCreditsPage = lazy(() =>
+  import('./pages/PostCreditsPage').then((m) => ({ default: m.PostCreditsPage }))
+);
+const ComicsComparisonPage = lazy(() =>
+  import('./pages/ComicsComparisonPage').then((m) => ({ default: m.ComicsComparisonPage }))
+);
+const UserLibraryPage = lazy(() =>
+  import('./pages/UserLibraryPage').then((m) => ({ default: m.UserLibraryPage }))
+);
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
 );
 
 class RouteErrorBoundary extends Component<
@@ -122,6 +142,12 @@ function NexusRouter() {
       return <CharactersPage slug={slug} />;
     }
     if (pathname === '/multiverse') return <MultiversePage />;
+    if (pathname === '/explorer') return <NexusExplorerPage />;
+    if (pathname === '/mysteries') return <MysteriesPage />;
+    if (pathname === '/post-credits') return <PostCreditsPage />;
+    if (pathname === '/comics-vs-mcu') return <ComicsComparisonPage />;
+    if (pathname === '/library') return <UserLibraryPage />;
+    if (pathname === '/admin') return <AdminPage />;
     if (pathname === '/artifacts') return <ArtifactsPage />;
     if (pathname.startsWith('/artifacts/')) {
       const slug = decodeURIComponent(pathname.replace('/artifacts/', '').replace(/\/$/, ''));
@@ -143,7 +169,7 @@ function NexusRouter() {
           Archive Sector Not Found
         </h1>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          The requested path “{pathname}” is not mapped in MCU NEXUS.
+          The requested path &ldquo;{pathname}&rdquo; is not mapped in MCU NEXUS.
         </p>
         <button
           type="button"
@@ -159,8 +185,10 @@ function NexusRouter() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-black text-zinc-950 dark:text-white transition-colors duration-300">
+      <CursorGlassTracker />
       <Navbar />
       <SearchCommandPalette />
+      <OfflineIndicator />
       <main className="flex-1">
         <RouteErrorBoundary>
           <Suspense fallback={<PageLoadingFallback />}>{renderPage()}</Suspense>

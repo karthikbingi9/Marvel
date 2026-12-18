@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, CalendarClock, CheckCircle2, Info } from 'lucide-react';
-import { UPCOMING_PROJECTS } from '../data/index';
+import { AlertTriangle, CalendarClock, CheckCircle2, ExternalLink, Info, Newspaper } from 'lucide-react';
+import { MCU_NEWS_UPDATES, UPCOMING_PROJECTS } from '../data/index';
 
 function formatCountdown(targetIso: string | null, nowMs: number): string | null {
   if (!targetIso) return null;
@@ -32,13 +32,34 @@ export function UpcomingPage() {
           Verified Slate & Rumor Separation · {UPCOMING_PROJECTS.length} Projects
         </div>
         <h1 className="font-display font-bold text-3xl sm:text-5xl text-zinc-950 dark:text-white mt-1">
-          Upcoming MCU Projects
+          Upcoming MCU Releases & News Feed
         </h1>
         <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-2 max-w-2xl">
-          Confirmed Marvel Studios release dates, verified cast announcements, rescheduled notes,
+          Confirmed Marvel Studios release dates, release calendar, verified cast announcements,
           and explicit separation between confirmed facts, credible reporting, and speculation.
         </p>
       </div>
+
+      {/* Release Calendar Overview */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        {UPCOMING_PROJECTS.map((proj) => (
+          <a
+            key={`cal-${proj.id}`}
+            href={`#${proj.slug}`}
+            className="liquid-glass liquid-glass-interactive rounded-2xl p-4 space-y-1.5"
+          >
+            <div className="text-[10px] font-mono-data uppercase text-zinc-500">
+              {proj.releaseDate}
+            </div>
+            <div className="font-display font-bold text-sm text-zinc-950 dark:text-white">
+              {proj.title}
+            </div>
+            <div className="text-[11px] font-mono-data" style={{ color: proj.accentColor }}>
+              {proj.format} · {proj.phase}
+            </div>
+          </a>
+        ))}
+      </section>
 
       <div className="space-y-6">
         {UPCOMING_PROJECTS.map((proj) => {
@@ -147,6 +168,64 @@ export function UpcomingPage() {
           );
         })}
       </div>
+
+      {/* Verified News & Updates Feed */}
+      <section className="liquid-glass rounded-3xl p-6 sm:p-8 space-y-5">
+        <div className="flex items-center justify-between gap-4 border-b border-zinc-200 dark:border-white/10 pb-4">
+          <div className="flex items-center gap-2">
+            <Newspaper className="w-5 h-5" style={{ color: 'var(--accent-primary)' }} />
+            <h2 className="font-display font-bold text-2xl text-zinc-950 dark:text-white">
+              Verified MCU News & Schedule Ledger
+            </h2>
+          </div>
+          <span className="text-[11px] font-mono-data text-zinc-500">
+            {MCU_NEWS_UPDATES.length} Cited Updates
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {MCU_NEWS_UPDATES.map((item) => (
+            <article
+              key={item.id}
+              className="rounded-2xl p-5 bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/10 flex flex-col justify-between space-y-3"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-mono-data">
+                  <span
+                    className={
+                      item.reliabilityTier === 'Official'
+                        ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                        : 'text-sky-600 dark:text-sky-400 font-semibold'
+                    }
+                  >
+                    {item.reliabilityTier} · {item.category}
+                  </span>
+                  <span className="text-zinc-500">{item.publishedDate}</span>
+                </div>
+                <h3 className="font-display font-bold text-base text-zinc-950 dark:text-white">
+                  {item.headline}
+                </h3>
+                <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                  {item.summary}
+                </p>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-200 dark:border-white/10 text-[11px]">
+                <span className="text-zinc-500 font-mono-data">Verified {item.lastVerified}</span>
+                <a
+                  href={item.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 font-semibold hover:underline"
+                  style={{ color: 'var(--accent-primary)' }}
+                >
+                  <span>{item.sourceName}</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

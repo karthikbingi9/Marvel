@@ -1,0 +1,1022 @@
+# MCU NEXUS — Ultimate Cinematic Experience Upgrade
+
+Act as a senior full-stack engineer, creative director, UI/UX specialist, database architect, Marvel Cinematic Universe historian, performance engineer, and quality assurance specialist.
+
+Your objective is to transform the existing MCU NEXUS website into the most comprehensive, visually impressive, interactive MCU encyclopedia possible.
+
+Inspect the entire existing project before making changes. Understand its architecture, components, database, routes, dependencies, functionality, and design system.
+
+Preserve all existing working features and accurate information. Improve existing implementations instead of unnecessarily rebuilding everything from scratch.
+
+Do not simply describe the improvements. Implement them directly in the application.
+
+## 1. Redesign the Entire Interface
+
+Implement a premium, original Liquid Glass design inspired by modern operating-system design principles and cinematic visual storytelling.
+
+### Global Design Requirements
+
+- Pure black (#000000) dark-mode background.
+- Pure white (#FFFFFF) light-mode background.
+- High-quality translucent glass surfaces.
+- Realistic glass refraction where supported.
+- Subtle background blur and reflections.
+- Floating navigation elements.
+- Beautiful rounded corners.
+- Minimal borders.
+- Generous whitespace.
+- Responsive typography.
+- Edge-to-edge cinematic artwork.
+- Smooth scrolling.
+- Sophisticated page transitions.
+- Cursor-responsive glass reflections.
+- Contextual ambient lighting.
+- Consistent spacing and visual hierarchy.
+- System theme detection.
+- Persistent theme preferences.
+
+The interface must feel luxurious, cinematic, minimalistic, and futuristic.
+
+Avoid generic dashboard templates, excessive gradients, unnecessary decorative elements, overcrowded pages, and repetitive glass cards.
+
+Use Liquid Glass selectively for navigation, floating controls, overlays, search, and important interactive elements.
+
+## 2. Dynamic Cinematic Theme Engine
+
+Create a centralized theme engine that gives every movie and television series a unique visual identity.
+
+Automatically extract or curate dominant accent colors from appropriately licensed movie artwork.
+
+Define reusable theme tokens for:
+
+- Primary accent.
+- Secondary accent.
+- Glass tint.
+- Ambient lighting.
+- Interactive elements.
+- Borders.
+- Timeline connections.
+- Text highlights.
+- Transition effects.
+
+Examples of movie-specific experiences:
+
+- Iron Man: Metallic red, gold, and arc reactor-inspired lighting.
+- Captain America: Navy blue, crimson, and brushed metallic details.
+- Thor: Electric blue, silver, and subtle lightning effects.
+- Guardians of the Galaxy: Cosmic purple, orange, and starfield particles.
+- Doctor Strange: Mystical orange, golden particles, and portal-inspired transitions.
+- Black Panther: Royal purple, silver, and vibranium-inspired lighting.
+- Spider-Man: Red, blue, and subtle web-inspired patterns.
+- Avengers: Infinity War: Cosmic purple, gold, and Infinity Stone-inspired effects.
+- Avengers: Endgame: Deep purple, blue, and temporal effects.
+- WandaVision: Scarlet red and subtle reality distortion.
+- Loki: Emerald green, gold, and branching timeline animations.
+- Moon Knight: Silver, moonlight blue, and atmospheric shadows.
+- Shang-Chi: Crimson, gold, and energy-ring-inspired effects.
+- Eternals: Celestial gold and cosmic patterns.
+- Deadpool & Wolverine: Crimson and yellow.
+- Fantastic Four: Retro-futuristic blue and silver.
+
+Generate suitable themes for every other movie and series in the database.
+
+These palettes are starting points. Refine them using available official artwork.
+
+Apply themes consistently to each production's information page, title, buttons, navigation states, animated transitions, glass surfaces, and related visualizations.
+
+Keep the global background pure black or pure white.
+
+Automatically maintain accessible text contrast.
+
+Respect reduced-motion preferences and provide lightweight alternatives for low-performance devices.
+
+## 3. Redesign the Homepage
+
+Create a cinematic homepage with a strong visual hierarchy.
+
+Include:
+
+- Immersive cinematic hero section.
+- Featured productions.
+- Complete MCU movie collection.
+- Latest verified releases.
+- Upcoming officially announced projects.
+- Explore by phase and saga.
+- Important historical events.
+- Character discovery.
+- Explore the Multiverse.
+- Continue watching.
+- Personal watch progress.
+- Recently viewed content.
+- Quick access to the interactive timeline.
+- Unresolved MCU mysteries.
+
+Use cinematic editorial layouts instead of stacking dozens of identical card sections.
+
+Prioritize meaningful content and remove unnecessary headings, filler text, meaningless badges, and unsupported statistics.
+
+## 4. Universal Floating Liquid Glass Navigation
+
+Build a responsive floating navigation system containing:
+
+- Home.
+- Movies.
+- Series.
+- Timeline.
+- Characters.
+- Events.
+- Multiverse.
+- Artifacts.
+- Locations.
+- Organizations.
+- Mysteries.
+- Watch Guide.
+- Upcoming.
+- Search.
+- User library.
+- Theme switcher.
+
+Use grouped navigation or a secondary discovery menu where necessary to avoid crowding.
+
+Include:
+
+- Collapsible desktop navigation.
+- Mobile-friendly navigation.
+- Active-page indicators.
+- Context-aware movie accent colors.
+- Smooth interaction animations.
+- Accessible keyboard navigation.
+- Ctrl/Cmd + K global command palette.
+
+## 5. Complete MCU Database Expansion
+
+Research, verify, and populate all relevant MCU productions released or officially announced up to the current date.
+
+Cover:
+
+- Every MCU movie.
+- Every Disney+ MCU series.
+- Individual seasons and episodes.
+- Marvel One-Shots.
+- Special Presentations.
+- Animated productions.
+- Relevant Marvel Television productions.
+- Multiverse-connected legacy productions.
+- Upcoming officially announced projects.
+- Cancelled or discontinued projects where reliably documented.
+
+Include all known:
+
+- Characters.
+- Character variants.
+- Major events.
+- Teams.
+- Organizations.
+- Artifacts.
+- Weapons.
+- Technology.
+- Planets.
+- Locations.
+- Dimensions.
+- Alternate universes.
+- Important relationships.
+
+Clearly distinguish confirmed canon, disputed continuity, alternate universes, legacy productions, and non-canon material.
+
+Never invent missing information.
+
+Display source references, verification dates, and uncertainty indicators.
+
+Maintain a coverage report showing verified records, incomplete entries, and remaining research gaps.
+
+## 6. Advanced Interactive MCU Timeline
+
+Rebuild the timeline into a cinematic, interactive experience.
+
+Include:
+
+- Complete chronological history.
+- Release-order timeline.
+- In-universe chronological timeline.
+- Phase-wise timeline.
+- Saga-wise timeline.
+- Character-specific timelines.
+- Artifact-specific timelines.
+- Universe-specific timelines.
+- Historical and cosmic events.
+- Alternative timeline branches.
+
+Implement:
+
+- Horizontal and vertical views.
+- Zooming and panning.
+- Era navigation.
+- Search and filters.
+- Animated connections.
+- Expandable events.
+- Linked movie and character pages.
+- Color-coded universes.
+- Timeline minimap.
+- Date-range selection.
+- Responsive mobile timeline.
+
+Allow users to click an event and immediately explore its causes, participants, consequences, and related productions.
+
+Clearly mark approximate, conflicting, disputed, and unknown dates.
+
+Do not force uncertain events into fabricated chronological positions.
+
+## 7. Interactive MCU Knowledge Graph
+
+Create a dedicated page called Nexus Explorer.
+
+Build an interactive connected graph representing:
+
+- Movies.
+- Television series.
+- Characters.
+- Events.
+- Artifacts.
+- Locations.
+- Organizations.
+- Universes.
+- Dimensions.
+
+Support relationship types such as:
+
+- Appears in.
+- Related to.
+- Member of.
+- Caused by.
+- Leads to.
+- Located in.
+- Owns.
+- Created by.
+- Variant of.
+- Fought against.
+- Allied with.
+
+Every node must be interactive.
+
+Implement:
+
+- Zoom and pan.
+- Expandable nodes.
+- Relationship filters.
+- Search.
+- Focus mode.
+- Highlighted connection paths.
+- Contextual information panels.
+- Movie-specific accent colors.
+- Direct navigation to encyclopedia pages.
+
+Allow users to select two entities and discover verified connections between them.
+
+Use graph visualization libraries appropriate for large datasets, such as Cytoscape.js or React Flow.
+
+Provide a performant 2D implementation and an optional 3D visualization if technically practical.
+
+## 8. Multiverse Explorer
+
+Create an advanced interactive multiverse map.
+
+Visualize:
+
+- Main MCU continuity.
+- Alternate universes.
+- Branching timelines.
+- TVA.
+- Sacred Timeline.
+- Character variants.
+- Incursions.
+- Nexus events.
+- Quantum Realm.
+- Mirror Dimension.
+- Dark Dimension.
+- Void.
+- Relevant legacy Marvel universes.
+
+Distinguish universes, dimensions, realms, and timelines accurately.
+
+Create a universe switcher that updates relevant characters, movies, events, and relationships.
+
+Provide cinematic transitions when switching universes.
+
+Avoid presenting speculative multiverse relationships as confirmed information.
+
+## 9. Infinity Stone Tracker
+
+Build a dedicated interactive Infinity Stone history tracker.
+
+For each stone, display:
+
+- Name.
+- Associated color.
+- Origin.
+- Powers.
+- Known owners.
+- Containers and artifacts.
+- Location throughout history.
+- Major events.
+- Movie appearances.
+- Destruction or current known status.
+- Alternate-universe versions.
+
+Create a chronological ownership and location timeline.
+
+Allow users to select an era and view the known locations of all six stones.
+
+Clearly identify missing or uncertain information.
+
+## 10. Character Evolution System
+
+Upgrade every major character profile to include:
+
+- Complete biography.
+- Origin story.
+- Appearance history.
+- Character development.
+- Suit and costume evolution.
+- Power development.
+- Weapons and equipment.
+- Affiliations.
+- Relationships.
+- Major accomplishments.
+- Personal timeline.
+- Character variants.
+- Current verified status.
+- Associated actors.
+
+Create interactive before-and-after comparisons where suitable images are available.
+
+Build a character relationship graph with family relationships, friendships, alliances, rivalries, and team memberships.
+
+Include interactive family trees for relevant characters.
+
+Protect important character outcomes with spoiler settings.
+
+## 11. MCU Mysteries and Unresolved Storylines
+
+Create a dedicated Mysteries section.
+
+Track:
+
+- Unresolved post-credit scenes.
+- Missing characters.
+- Unexplained artifacts.
+- Unfinished storylines.
+- Unanswered questions.
+- Unexplained continuity issues.
+- Officially established future story setups.
+
+Each entry should include:
+
+- Background.
+- First appearance.
+- Related characters.
+- Related productions.
+- Latest relevant development.
+- Known evidence.
+- Outstanding questions.
+- Current resolution status.
+
+Separate confirmed information, reasonable interpretations, and fan speculation.
+
+Never present fan theories as established MCU canon.
+
+## 12. Post-Credit Scene Library
+
+Build a searchable encyclopedia covering all verified mid-credit and post-credit scenes.
+
+Include:
+
+- Associated production.
+- Scene type.
+- Original summary.
+- Characters involved.
+- Relevant artifacts.
+- Chronological placement.
+- Significance.
+- Connections to future productions.
+- Resolution status.
+- Spoiler protection.
+
+Provide a timeline showing how post-credit scenes connect different movies and storylines.
+
+Do not reproduce complete copyrighted scripts or unauthorized footage.
+
+## 13. Battles and Important Events Encyclopedia
+
+Create individual pages for major fictional battles and events.
+
+Include:
+
+- Historical context.
+- Causes.
+- Timeline placement.
+- Location.
+- Participating characters and teams.
+- Important developments.
+- Immediate consequences.
+- Long-term consequences.
+- Related movies and episodes.
+- Connections to later events.
+
+Build interactive cause-and-effect visualizations.
+
+Connect every event to the relevant encyclopedia entries.
+
+## 14. Technology and Artifacts Encyclopedia
+
+Expand the existing artifacts database to cover:
+
+- Iron Man armor variants.
+- Arc Reactor technology.
+- Wakandan technology.
+- Vibranium.
+- Pym Particles.
+- Quantum technology.
+- TVA technology.
+- Spacecraft.
+- Artificial intelligence.
+- Advanced weapons.
+- Mystical objects.
+- Infinity Stones.
+- Cosmic artifacts.
+- Super-soldier technology.
+
+Include origins, creators, owners, abilities, limitations, history, appearances, and current known status.
+
+Create dedicated armor and technology evolution timelines where relevant.
+
+## 15. Comics vs MCU
+
+Create a comparison feature allowing users to explore differences between the Marvel comics and cinematic adaptations.
+
+Compare:
+
+- Character origins.
+- Powers and abilities.
+- Costumes.
+- Relationships.
+- Major storylines.
+- Organizations.
+- Important events.
+- Artifact interpretations.
+
+Identify specific comic continuities rather than combining contradictory versions.
+
+Use original summaries and appropriately licensed images.
+
+Provide clear citations.
+
+## 16. Advanced Watch Guide
+
+Upgrade watch-order functionality with:
+
+- Release order.
+- Chronological order.
+- Phase-wise order.
+- Saga-wise order.
+- Essential viewing order.
+- Completionist order.
+- Character-specific watch orders.
+- Multiverse-related viewing order.
+- Personalized viewing plans.
+
+Allow users to:
+
+- Mark movies as watched.
+- Track individual television episodes.
+- Save progress.
+- Create custom watchlists.
+- Favorite productions.
+- See remaining watch time.
+- Set viewing goals.
+- Resume from their last activity.
+- Export and import watch history.
+
+Calculate statistics using verified runtimes and the user's actual progress.
+
+Support local persistence without mandatory registration.
+
+Offer optional account synchronization.
+
+## 17. Intelligent Spoiler Protection
+
+Implement a centralized spoiler-control system across the entire application.
+
+Provide three modes:
+
+- Spoiler-free.
+- Spoilers only for watched productions.
+- Show all spoilers.
+
+Automatically hide:
+
+- Character deaths.
+- Major story twists.
+- Secret identities.
+- Important cameos.
+- Post-credit scene details.
+- Future character developments.
+- Unexpected relationship changes.
+
+Use reveal-on-click controls for protected content.
+
+Allow users to select a specific movie or episode as their viewing boundary.
+
+Apply this system to search results, timelines, character pages, articles, knowledge graphs, and AI-generated answers.
+
+## 18. NEXUS AI — Gemini Knowledge Assistant
+
+Upgrade the AI assistant into a context-aware MCU research and discovery tool.
+
+Support:
+
+- MCU questions and answers.
+- Movie explanations.
+- Character histories.
+- Timeline analysis.
+- Character comparisons.
+- Post-credit explanations.
+- Personalized watch recommendations.
+- Multiverse explanations.
+- Relationship discovery.
+- Storyline summaries.
+- Unresolved mystery analysis.
+
+Add a recap generator that prepares users for an upcoming movie without revealing unwanted spoilers.
+
+Allow users to choose recap durations and detail levels.
+
+Ground all AI answers in verified website database records and reliable sources.
+
+Require source citations.
+
+Distinguish confirmed facts from interpretations.
+
+If information is unavailable, clearly state that it is unknown.
+
+Protect API credentials on the server.
+
+Implement rate limiting, caching, input validation, and graceful error handling.
+
+## 19. Universal Intelligent Search
+
+Implement a fast, searchable index covering the entire platform.
+
+Include:
+
+- Instant results.
+- Autocomplete.
+- Typo tolerance.
+- Character aliases.
+- Natural-language queries.
+- Category filtering.
+- Recent searches.
+- Search suggestions.
+- Keyboard shortcuts.
+- Spoiler-aware previews.
+
+Support searching for complex relationships, such as:
+
+- Movies involving the Infinity Stones.
+- Characters connected to Loki.
+- Events before Avengers: Endgame.
+- Movies relevant to a particular character.
+- Artifacts associated with Doctor Strange.
+
+Provide a centralized search index and fallback functionality when AI is unavailable.
+
+## 20. Streaming Availability
+
+Add legal streaming availability for movies and television series.
+
+Allow users to select their country or region.
+
+Display:
+
+- Available streaming platforms.
+- Rental options.
+- Purchase options.
+- Official destination links.
+- Last verification date.
+
+Use licensed availability data providers where available.
+
+Do not invent platform availability or provide piracy links.
+
+If reliable regional data cannot be obtained, show an honest unavailable state.
+
+## 21. MCU News and Upcoming Releases
+
+Create a dedicated news and upcoming projects section.
+
+Include:
+
+- Official Marvel announcements.
+- Confirmed movie releases.
+- Confirmed television projects.
+- Official trailers.
+- Confirmed cast announcements.
+- Release date changes.
+- Production updates.
+- Official event announcements.
+
+Create a release calendar and countdowns only for confirmed release dates.
+
+Clearly distinguish official news, credible reporting, rumors, and speculation.
+
+Automate content updates where permitted by the relevant APIs and infrastructure.
+
+Track source URLs and verification timestamps.
+
+Do not invent news or copy entire copyrighted articles.
+
+## 22. Cinematic Mode
+
+Create an immersive optional Cinematic Mode.
+
+Features:
+
+- Full-screen cinematic artwork.
+- Minimal navigation.
+- Large editorial typography.
+- Movie-specific theme colors.
+- Scroll-driven storytelling.
+- Cinematic chapter transitions.
+- Interactive timeline highlights.
+- Subtle atmospheric visual effects.
+- Official trailer embeds.
+
+Create a unique cinematic experience that complements the encyclopedia without replacing essential information.
+
+Do not autoplay audio.
+
+Respect accessibility preferences and allow users to disable visual effects.
+
+## 23. Progressive Web Application
+
+Convert MCU NEXUS into an installable Progressive Web App.
+
+Implement:
+
+- Web app manifest.
+- Service worker.
+- Installation support.
+- Offline access to previously cached encyclopedia pages.
+- Offline watchlists.
+- Offline user preferences.
+- Version-aware cache updates.
+- Network status handling.
+
+Do not cache private credentials or sensitive API responses.
+
+Clearly distinguish cached information from currently verified information.
+
+## 24. Local-First User Data System
+
+Use IndexedDB or another suitable local persistence mechanism for:
+
+- Watch history.
+- Episode progress.
+- Favorites.
+- Custom collections.
+- Recently viewed pages.
+- Theme preferences.
+- Spoiler settings.
+- Search history.
+
+Provide optional account synchronization using a supported authentication and database service.
+
+Do not require users to create an account to access basic website functionality.
+
+Include user-controlled data export, import, and deletion.
+
+## 25. Admin and Database Management
+
+Create a secure administration interface for maintaining the encyclopedia.
+
+Include:
+
+- Movie management.
+- Series management.
+- Character management.
+- Event management.
+- Universe management.
+- Artifact management.
+- Relationship management.
+- Source management.
+- Content verification.
+- Duplicate detection.
+- Missing information reports.
+- Broken image detection.
+- Outdated information detection.
+- Change history.
+- Database import and export.
+
+Validate administrator authorization server-side.
+
+Never expose private administrative functionality to public users.
+
+## 26. Data Accuracy and Automated Updates
+
+Implement a structured, validated database with stable entity identifiers.
+
+Maintain:
+
+- Canon status.
+- Universe identifiers.
+- Release dates.
+- Chronological dates.
+- Date uncertainty.
+- Entity relationships.
+- Relationship evidence.
+- Source URLs.
+- Verification timestamps.
+- Media attribution.
+
+Prioritize official Marvel and Disney sources, official timeline publications, licensed metadata APIs, and reputable secondary sources.
+
+Build a periodic update mechanism that can detect:
+
+- Newly released productions.
+- New episodes.
+- Changed release dates.
+- New official announcements.
+- Outdated records.
+- Broken source links.
+
+Where external scheduling infrastructure is necessary, implement and document the required scheduled job instead of pretending browser-side code can run continuously.
+
+Review uncertain automated changes before publishing them as established facts.
+
+## 27. Performance Optimization
+
+Ensure the website remains responsive even with a large encyclopedia database.
+
+Implement:
+
+- Lazy-loaded images.
+- Responsive image sizes.
+- Modern image formats where supported.
+- Route-based code splitting.
+- Efficient database queries.
+- API response caching.
+- Search indexing.
+- Virtualized long lists.
+- Progressive graph rendering.
+- On-demand animation loading.
+- Optimized glass effects.
+- Reduced-motion support.
+- Low-performance device mode.
+
+Minimize unnecessary JavaScript and API requests.
+
+Avoid rendering the entire timeline or knowledge graph simultaneously.
+
+Aim for Lighthouse performance, accessibility, best practices, and SEO scores above 90 wherever reasonably achievable.
+
+Report measured results rather than inventing performance scores.
+
+## 28. Security and Reliability
+
+Implement:
+
+- Server-side secret management.
+- Secure API integrations.
+- Input validation.
+- Output sanitization.
+- Authentication and authorization.
+- Rate limiting.
+- Secure database rules.
+- Error boundaries.
+- Reliable error recovery.
+- Dependency vulnerability checks.
+- Graceful third-party API failures.
+- Content Security Policy where supported.
+- Appropriate security headers.
+
+Never expose Gemini, TMDB, database, or other private API credentials in frontend code.
+
+Avoid unnecessary paid services.
+
+## 29. Responsive Design and Accessibility
+
+Test across:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Android.
+- iPhone.
+
+Ensure:
+
+- No horizontal overflow.
+- Responsive navigation.
+- Readable typography.
+- Accessible text contrast.
+- Visible keyboard focus.
+- Screen reader support.
+- Touch-friendly controls.
+- Reduced-motion preferences.
+- Accessible alternatives for interactive graphs and timelines.
+
+Ensure both light and dark themes receive equal design attention.
+
+## 30. SEO and Shareability
+
+Implement:
+
+- Unique URLs for every entity.
+- Page-specific titles.
+- Meta descriptions.
+- Open Graph metadata.
+- Structured data.
+- Canonical URLs.
+- XML sitemap.
+- Robots.txt.
+- Shareable movie pages.
+- Shareable character pages.
+- Shareable timeline events.
+- Shareable watchlists where privacy settings allow.
+
+Ensure direct links and browser refresh work correctly.
+
+Use server-side rendering or prerendering where supported and practical.
+
+## 31. Remove Unnecessary Features and Design Problems
+
+Audit the existing website and eliminate:
+
+- Generic SaaS dashboard layouts.
+- Decorative elements with no purpose.
+- Excessive gradients.
+- Excessive glass effects.
+- Unnecessary animation.
+- Duplicate components.
+- Unsupported trending sections.
+- Fabricated ratings and statistics.
+- Unverified power rankings.
+- Empty pages.
+- Placeholder text.
+- Broken images.
+- Nonfunctional buttons.
+- Dead links.
+- Mandatory registration.
+- Autoplaying audio.
+- Unverified AI-generated facts.
+
+Replace generic interfaces with purposeful cinematic layouts.
+
+## 32. Technical Architecture
+
+Preserve the existing technology stack if it is reliable and maintainable.
+
+Where improvements are necessary, use appropriate technologies supported by Google AI Studio, such as:
+
+- React.
+- TypeScript.
+- Tailwind CSS.
+- CSS custom properties.
+- Motion.
+- Lucide icons.
+- Cytoscape.js or React Flow.
+- Three.js for optional advanced visualizations.
+- IndexedDB.
+- Firebase or an appropriate persistent database.
+- Gemini API.
+- Licensed movie metadata APIs.
+
+Use modular components, strongly typed data models, reusable services, centralized state management, and clear architectural boundaries.
+
+Do not unnecessarily migrate working technologies.
+
+## 33. Implementation Phases
+
+Implement all changes in the following order:
+
+Phase 1 — Audit the existing application and fix critical bugs.
+
+Phase 2 — Implement the global Liquid Glass design system and dynamic theme engine.
+
+Phase 3 — Expand and validate the MCU database.
+
+Phase 4 — Upgrade homepage, movie pages, character pages, and search.
+
+Phase 5 — Implement the interactive timeline, knowledge graph, and multiverse explorer.
+
+Phase 6 — Implement artifacts, Infinity Stone tracking, mysteries, character evolution, and post-credit libraries.
+
+Phase 7 — Upgrade watchlists, progress tracking, spoiler protection, and NEXUS AI.
+
+Phase 8 — Implement news, streaming availability, upcoming releases, and data updates.
+
+Phase 9 — Implement PWA support, offline storage, and administration functionality.
+
+Phase 10 — Complete security, accessibility, responsiveness, SEO, performance, and quality assurance.
+
+Continue through every feasible phase. Do not stop after completing the visual redesign.
+
+## 34. Testing and Quality Assurance
+
+Create and execute appropriate automated tests covering:
+
+- Navigation.
+- Every major route.
+- Search.
+- Movie filters.
+- Dynamic themes.
+- Light and dark mode.
+- Timeline interactions.
+- Knowledge graph interactions.
+- Watch progress persistence.
+- Character relationships.
+- Spoiler protection.
+- Authentication.
+- Admin authorization.
+- API failures.
+- Offline support.
+- Mobile responsiveness.
+
+Check for:
+
+- Browser console errors.
+- Broken links.
+- Missing images.
+- Invalid relationships.
+- Duplicate database entries.
+- Incorrect timeline dates.
+- Accessibility issues.
+- Layout overflow.
+- Security vulnerabilities.
+
+Fix all reproducible issues.
+
+Do not report tests as passed unless they were actually executed successfully.
+
+## 35. Copyright and Branding
+
+Maintain MCU NEXUS as an independent, unofficial fan encyclopedia.
+
+Do not impersonate Marvel Studios, Disney, Apple, or any other company.
+
+Use original interface designs, original written summaries, properly licensed assets, permitted APIs, and official trailer embeds.
+
+Provide appropriate attribution and an unofficial fan-project disclaimer.
+
+## 36. Final Acceptance Criteria
+
+The upgraded application must deliver:
+
+- Premium Liquid Glass UI.
+- Pure black and pure white base backgrounds.
+- Unique movie-specific cinematic themes.
+- Comprehensive and verified MCU information.
+- Interactive chronological timelines.
+- Multiverse exploration.
+- Connected knowledge graphs.
+- Detailed character histories.
+- Infinity Stone tracking.
+- Post-credit scene encyclopedia.
+- Unresolved mystery tracking.
+- Smart spoiler protection.
+- Personalized watch guides.
+- AI-powered knowledge assistance.
+- Legal streaming availability where supported.
+- Verified news and upcoming releases.
+- Offline functionality.
+- Responsive design.
+- Secure and maintainable architecture.
+
+Do not claim completeness if the database still contains verified coverage gaps.
+
+At the end, provide:
+
+1. Implemented improvements.
+2. Modified files and components.
+3. Database coverage report.
+4. Test results.
+5. Performance measurements.
+6. Security findings.
+7. Required environment variables.
+8. Remaining limitations.
+9. Deployment instructions.
+
+## Final Instruction
+
+Start implementing all improvements immediately.
+
+Work autonomously and make sensible technical and design decisions without requesting unnecessary approval.
+
+Preserve existing working functionality and accurate data.
+
+If external credentials or infrastructure are unavailable, implement the integration securely, provide a functional fallback where possible, and document the exact remaining setup.
+
+Do not deliver a mockup, incomplete landing page, or collection of nonfunctional components.
+
+Transform MCU NEXUS into a fully functional, premium cinematic knowledge platform that combines an original Liquid Glass interface with comprehensive MCU information and interactive storytelling.
+
+Prioritize accuracy, functionality, visual quality, and long-term maintainability over the sheer number of decorative features.

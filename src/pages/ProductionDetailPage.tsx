@@ -5,9 +5,12 @@ import {
   Bookmark,
   Check,
   Copy,
+  ExternalLink,
   Eye,
   EyeOff,
+  Film,
   Heart,
+  Play,
   Sparkles,
   Tv,
   Users,
@@ -15,15 +18,35 @@ import {
 import { ARTIFACTS, LOCATIONS_ORGS, MULTIVERSE_NODES, PRODUCTIONS, UPCOMING_PROJECTS } from '../data/index';
 import { useNexus } from '../context/NexusContext';
 import { PosterArtwork } from '../components/PosterArtwork';
+import { CinematicModeOverlay } from '../components/CinematicModeOverlay';
 import { formatRuntime, hexToRgba } from '../utils/mcuLogic';
+
+interface StreamingResponse {
+  configured: boolean;
+  available: boolean;
+  title?: string;
+  region: string;
+  attribution?: string;
+  reason?: string;
+  error?: string;
+  providers: {
+    link: string | null;
+    stream: string[];
+    rent: string[];
+    buy: string[];
+  } | null;
+}
 
 export function ProductionDetailPage({ slug }: { slug: string }) {
   const {
     navigate,
     setActiveTheme,
-    spoilerProtection,
+    isProductionSpoiled,
     watchedIds,
     toggleWatched,
+    watchedEpisodes,
+    toggleWatchedEpisode,
+    markAllEpisodesWatched,
     watchlistIds,
     toggleWatchlist,
     favoriteIds,
@@ -38,6 +61,10 @@ export function ProductionDetailPage({ slug }: { slug: string }) {
 
   const [revealSpoilersLocally, setRevealSpoilersLocally] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
+  const [cinematicOpen, setCinematicOpen] = useState(false);
+  const [streamRegion, setStreamRegion] = useState('US');
+  const [streamingState, setStreamingState] = useState<StreamingResponse | null>(null);
+  const [streamingLoading, setStreamingLoading] = useState(false);
 
   useEffect(() => {
     setRevealSpoilersLocally(false);
@@ -51,6 +78,36 @@ export function ProductionDetailPage({ slug }: { slug: string }) {
       document.title = 'MCU NEXUS — The Ultimate Marvel Cinematic Universe Encyclopedia';
     };
   }, [production, setActiveTheme, recordViewedSlug]);
+
+  useEffect(() => {
+    if (!production) return;
+    let cancelled = false;
+    setStreamingLoading(true);
+    fetch(
+      `/api/streaming?title=${encodeURIComponent(production.title)}&type=${production.type === 'series' ? 'series' : 'movie'}&region=${streamRegion}`
+    )
+      .then((res) => res.json())
+      .then((data: StreamingResponse) => {
+        if (!cancelled) setStreamingState(data);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setStreamingState({
+            configured: false,
+            available: false,
+            region: streamRegion,
+            providers: null,
+            error: 'Streaming provider lookup service unreachable.',
+          });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setStreamingLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [production, streamRegion]);
 
   if (!production) {
     return (
@@ -73,10 +130,11 @@ export function ProductionDetailPage({ slug }: { slug: string }) {
     );
   }
 
-  const spoilersHidden = spoilerProtection && !revealSpoilersLocally;
+  const spoilersHidden = isProductionSpoiled(production) && !revealSpoilersLocally;
   const isWatched = watchedIds.includes(production.id);
   const isWatchlisted = watchlistIds.includes(production.id);
   const isFavorite = favoriteIds.includes(production.id);
+  const loggedEpisodes = watchedEpisodes[production.id] ?? [];
 
   const resolveLinkTarget = (targetSlug: string) => {
     const p = PRODUCTIONS.find((item) => item.slug === targetSlug);
@@ -241,6 +299,28 @@ export function ProductionDetailPage({ slug }: { slug: string }) {
 
                 <button
                   type="button"
+                  onClick={() => setCinematicOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold liquid-glass"
+                >
+                  <Film className="w-3.5 h-3.5" style={{ color: production.theme.primary }} />
+                  <span>Cinematic Mode</span>
+                </button>
+
+                {production.trailerUrl && (
+                  <a
+                    href={production.trailerUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold liquid-glass"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    <span>Official Trailer</span>
+                    <ExternalLink className="w-3 h-3 opacity-60" />
+                  </a>
+                )}
+
+                <button
+                  type="button"
                   onClick={() =>
                     navigate(`/nexus-ai?q=${encodeURIComponent(`Explain the MCU impact and timeline connections of ${production.title}`)}`)
                   }
@@ -354,32 +434,82 @@ export function ProductionDetailPage({ slug }: { slug: string }) {
             )}
           </section>
 
-          {/* Seasons & Episodes (for Series) */}
+          {/* Seasons & Episodes (for Series) with Local Episode Tracking */}
           {production.seasons && production.seasons.length > 0 && (
-            <section className="liquid-glass rounded-3xl p-6 sm:p-8 space-y-4">
-              <div className="flex items-center gap-2">
-                <Tv className="w-4 h-4" style={{ color: production.theme.primary }} />
-                <h2 className="font-display font-bold text-xl text-zinc-950 dark:text-white">
-                  Seasons & Notable Episodes
-                </h2>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {production.seasons.map((season) => (
-                  <div
-                    key={season.seasonNumber}
-                    className="rounded-2xl p-4 bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/10"
+            <section className="liquid-glass rounded-3xl p-6 sm:p-8 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Tv className="w-4 h-4" style={{ color: production.theme.primary }} />
+                  <h2 className="font-display font-bold text-xl text-zinc-950 dark:text-white">
+                    Seasons & Episode Tracker
+                  </h2>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-mono-data text-zinc-500">
+                    {loggedEpisodes.length} episodes logged
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const allKeys = production.seasons!.flatMap((s) =>
+                        Array.from({ length: s.episodeCount }, (_, i) => `S${s.seasonNumber}E${i + 1}`)
+                      );
+                      markAllEpisodesWatched(production.id, allKeys);
+                    }}
+                    className="px-3 py-1 rounded-lg text-[11px] font-semibold bg-zinc-100 dark:bg-white/10 hover:bg-zinc-200 dark:hover:bg-white/15 text-zinc-800 dark:text-zinc-200"
                   >
-                    <div className="text-xs font-mono-data text-zinc-500">
-                      Season {season.seasonNumber} · {season.year} · {season.episodeCount} Episodes
+                    Mark All Episodes Watched
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4">
+                {production.seasons.map((season) => {
+                  const epKeys = Array.from(
+                    { length: season.episodeCount },
+                    (_, i) => `S${season.seasonNumber}E${i + 1}`
+                  );
+                  return (
+                    <div
+                      key={season.seasonNumber}
+                      className="rounded-2xl p-4 bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/10 space-y-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="text-xs font-mono-data text-zinc-500">
+                            Season {season.seasonNumber} · {season.year} · {season.episodeCount} Episodes
+                          </div>
+                          <div className="font-display font-bold text-base text-zinc-950 dark:text-white mt-0.5">
+                            {season.title}
+                          </div>
+                        </div>
+                        <span className="text-xs text-zinc-500">
+                          Notable: {season.notableEpisodes.join(' · ')}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {epKeys.map((key) => {
+                          const watchedEp = loggedEpisodes.includes(key);
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={() => toggleWatchedEpisode(production.id, key)}
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-mono-data font-semibold border transition-colors ${
+                                watchedEp
+                                  ? 'bg-emerald-600 border-transparent text-white'
+                                  : 'border-zinc-200 dark:border-white/15 text-zinc-600 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/10'
+                              }`}
+                            >
+                              {key}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                    <div className="font-display font-bold text-base text-zinc-950 dark:text-white mt-1">
-                      {season.title}
-                    </div>
-                    <div className="text-xs text-zinc-600 dark:text-zinc-400 mt-2">
-                      Notable: {season.notableEpisodes.join(' · ')}
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </section>
           )}
@@ -613,6 +743,67 @@ export function ProductionDetailPage({ slug }: { slug: string }) {
             </div>
           )}
 
+          {/* Legal Streaming Availability */}
+          <div className="liquid-glass rounded-3xl p-6 space-y-3 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <div className="font-display font-bold text-sm text-zinc-950 dark:text-white">
+                Where to Watch (Legal)
+              </div>
+              <select
+                aria-label="Streaming region"
+                value={streamRegion}
+                onChange={(e) => setStreamRegion(e.target.value)}
+                className="px-2 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-[11px] font-mono-data text-zinc-950 dark:text-white"
+              >
+                {['US', 'GB', 'CA', 'IN', 'AU'].map((reg) => (
+                  <option key={reg} value={reg}>
+                    {reg}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {streamingLoading ? (
+              <p className="text-zinc-500">Checking live watch providers…</p>
+            ) : streamingState?.configured && streamingState.available && streamingState.providers ? (
+              <div className="space-y-2">
+                {streamingState.providers.stream.length > 0 && (
+                  <div>
+                    <span className="text-zinc-500">Subscription: </span>
+                    <span className="font-semibold text-zinc-950 dark:text-white">
+                      {streamingState.providers.stream.join(', ')}
+                    </span>
+                  </div>
+                )}
+                {streamingState.providers.rent.length > 0 && (
+                  <div>
+                    <span className="text-zinc-500">Digital Rent: </span>
+                    <span className="text-zinc-800 dark:text-zinc-200">
+                      {streamingState.providers.rent.join(', ')}
+                    </span>
+                  </div>
+                )}
+                {streamingState.providers.buy.length > 0 && (
+                  <div>
+                    <span className="text-zinc-500">Digital Buy: </span>
+                    <span className="text-zinc-800 dark:text-zinc-200">
+                      {streamingState.providers.buy.join(', ')}
+                    </span>
+                  </div>
+                )}
+                {streamingState.attribution && (
+                  <p className="text-[11px] text-zinc-500 pt-1">{streamingState.attribution}</p>
+                )}
+              </div>
+            ) : (
+              <p className="text-zinc-500 leading-relaxed">
+                {streamingState?.reason ||
+                  streamingState?.error ||
+                  'Verified watch-provider listings unavailable for this title/region.'}
+              </p>
+            )}
+          </div>
+
           {/* Sources & Verification */}
           <div className="liquid-glass rounded-3xl p-6 space-y-3 text-xs">
             <div className="font-display font-bold text-sm text-zinc-950 dark:text-white">
@@ -639,6 +830,13 @@ export function ProductionDetailPage({ slug }: { slug: string }) {
           </div>
         </aside>
       </div>
+
+      {cinematicOpen && (
+        <CinematicModeOverlay
+          production={production}
+          onClose={() => setCinematicOpen(false)}
+        />
+      )}
     </div>
   );
 }

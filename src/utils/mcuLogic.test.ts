@@ -9,6 +9,11 @@ import {
   LOCATIONS_ORGS,
   UPCOMING_PROJECTS,
   WATCH_ORDER_GUIDES,
+  MCU_MYSTERIES,
+  COMICS_COMPARISONS,
+  INFINITY_STONE_ERAS,
+  TECH_EVOLUTION_TIMELINE,
+  CHARACTER_FAMILY_TREES,
 } from '../data/index';
 import {
   DEFAULT_DIRECTORY_FILTERS,
@@ -18,7 +23,19 @@ import {
   validateMcuDatabase,
   getAccessibleAccentOnSurface,
   formatRuntime,
+  isProductionSpoiledByPolicy,
+  buildPostCreditIndex,
+  generateDatabaseCoverageReport,
 } from './mcuLogic';
+import {
+  buildNexusKnowledgeGraph,
+  findShortestKnowledgePath,
+  GRAPH_RELATIONSHIP_TYPES,
+} from './nexusGraphLogic';
+import {
+  createDefaultLibraryState,
+  parseImportedUserLibrary,
+} from './indexedDbStorage';
 
 const dataset = {
   productions: PRODUCTIONS,
@@ -40,19 +57,44 @@ describe('MCU NEXUS Database Integrity', () => {
     assert.ok(report.counts.events >= 15, 'Expected rich event catalog');
   });
 
-  it('has valid productionSlugs in every watch order guide', () => {
+  it('has valid productionSlugs in every watch order guide and valid mystery/comics cross-links', () => {
     const slugSet = new Set(PRODUCTIONS.map((p) => p.slug));
+    const charSet = new Set(CHARACTERS.map((c) => c.slug));
+
     for (const guide of WATCH_ORDER_GUIDES) {
       assert.ok(guide.productionSlugs.length > 0, `Guide ${guide.id} should not be empty`);
       for (const slug of guide.productionSlugs) {
         assert.ok(slugSet.has(slug), `Watch guide "${guide.id}" references missing production slug "${slug}"`);
       }
     }
+
+    for (const m of MCU_MYSTERIES) {
+      assert.ok(slugSet.has(m.firstAppearanceSlug), `Mystery "${m.slug}" missing firstAppearanceSlug`);
+      for (const ps of m.relatedProductionSlugs) {
+        assert.ok(slugSet.has(ps), `Mystery "${m.slug}" references missing production "${ps}"`);
+      }
+      for (const cs of m.involvedCharacterSlugs) {
+        assert.ok(charSet.has(cs), `Mystery "${m.slug}" references missing character "${cs}"`);
+      }
+    }
+
+    for (const cmp of COMICS_COMPARISONS) {
+      for (const ps of cmp.relatedProductionSlugs) {
+        assert.ok(slugSet.has(ps), `Comparison "${cmp.slug}" references missing production "${ps}"`);
+      }
+      for (const cs of cmp.relatedCharacterSlugs) {
+        assert.ok(charSet.has(cs), `Comparison "${cmp.slug}" references missing character "${cs}"`);
+      }
+    }
+
+    assert.ok(INFINITY_STONE_ERAS.length >= 5);
+    assert.ok(TECH_EVOLUTION_TIMELINE.length >= 10);
+    assert.ok(CHARACTER_FAMILY_TREES.length >= 5);
   });
 });
 
 describe('Search Engine & Typo Tolerance', () => {
-  it('resolves character aliases like Sorcerer Supreme or God of Thunder', () => {
+  it('resolves character aliases like God of Mischief', () => {
     const res = searchEncyclopedia('God of Mischief', dataset);
     assert.ok(res.some((r) => r.category === 'Character' && r.slug === 'loki'));
   });
@@ -106,5 +148,99 @@ describe('Directory Filtering & Watch Planner', () => {
     assert.equal(getAccessibleAccentOnSurface('#0D0D0D', 'dark'), '#E5E7EB');
     assert.equal(getAccessibleAccentOnSurface('#FFFFFF', 'light'), '#18181B');
     assert.equal(formatRuntime(149), '2h 29m');
+  });
+});
+
+describe('3-Mode Spoiler Protection & Post-Credit Index', () => {
+  it('enforces spoiler-free, watched-only with boundary, and all-spoilers accurately', () => {
+    const ironMan = PRODUCTIONS.find((p) => p.slug === 'iron-man')!;
+    const endgame = PRODUCTIONS.find((p) => p.slug === 'avengers-endgame')!;
+
+    assert.equal(
+      isProductionSpoiledByPolicy(ironMan, {
+        mode: 'spoiler-free',
+        watchedIds: [ironMan.id],
+        boundarySlug: null,
+        productions: PRODUCTIONS,
+      }),
+      true
+    );
+
+    assert.equal(
+      isProductionSpoiledByPolicy(endgame, {
+        mode: 'all-spoilers',
+        watchedIds: [],
+        boundarySlug: null,
+        productions: PRODUCTIONS,
+      }),
+      false
+    );
+
+    assert.equal(
+      isProductionSpoiledByPolicy(ironMan, {
+        mode: 'watched-only',
+        watchedIds: [],
+        boundarySlug: 'the-avengers',
+        productions: PRODUCTIONS,
+      }),
+      false
+    );
+
+    assert.equal(
+      isProductionSpoiledByPolicy(endgame, {
+        mode: 'watched-only',
+        watchedIds: [ironMan.id],
+        boundarySlug: 'the-avengers',
+        productions: PRODUCTIONS,
+      }),
+      true
+    );
+  });
+
+  it('indexes post-credit scenes and generates non-empty coverage audit', () => {
+    const pcs = buildPostCreditIndex(PRODUCTIONS, MCU_MYSTERIES);
+    assert.ok(pcs.length >= 25, 'Expected rich post-credit archive');
+    assert.ok(pcs.some((item) => item.resolutionStatus === 'Pending Payoff'));
+
+    const audit = generateDatabaseCoverageReport(dataset, MCU_MYSTERIES, COMICS_COMPARISONS);
+    assert.equal(audit.validation.valid, true);
+    assert.equal(audit.counts.mysteries, MCU_MYSTERIES.length);
+    assert.equal(audit.counts.comicsComparisons, COMICS_COMPARISONS.length);
+  });
+});
+
+describe('Nexus Knowledge Graph & Shortest Path Finder', () => {
+  it('constructs connected graph with all 11 relationship labels and finds shortest path', () => {
+    const graph = buildNexusKnowledgeGraph(dataset);
+    assert.ok(graph.nodes.length >= 100);
+    assert.ok(graph.edges.length >= 200);
+    assert.equal(GRAPH_RELATIONSHIP_TYPES.length, 11);
+
+    const path = findShortestKnowledgePath(graph, 'char:tony-stark', 'art:infinity-gauntlet');
+    assert.ok(path && path.length >= 2, 'Expected valid connection path between Tony Stark and Infinity Gauntlet');
+    assert.equal(path[0].node.id, 'char:tony-stark');
+    assert.equal(path[path.length - 1].node.id, 'art:infinity-gauntlet');
+  });
+
+  it('validates imported user library JSON safely', () => {
+    const base = createDefaultLibraryState(['prod-iron-man']);
+    const bad = parseImportedUserLibrary('{not-json', base);
+    assert.equal(bad.ok, false);
+
+    const good = parseImportedUserLibrary(
+      JSON.stringify({
+        spoilerMode: 'watched-only',
+        watchedIds: ['prod-iron-man', 'prod-endgame'],
+        weeklyHoursGoal: 8,
+        lowPerfMode: true,
+      }),
+      base
+    );
+    assert.equal(good.ok, true);
+    if (good.ok) {
+      assert.equal(good.data.spoilerMode, 'watched-only');
+      assert.equal(good.data.weeklyHoursGoal, 8);
+      assert.equal(good.data.lowPerfMode, true);
+    }
   });
 });

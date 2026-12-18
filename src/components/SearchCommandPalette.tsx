@@ -39,6 +39,7 @@ export function SearchCommandPalette() {
     navigate,
     recentSearches,
     addRecentSearch,
+    isSlugSpoiled,
   } = useNexus();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<SearchResultItem['category'] | 'All'>('All');
@@ -198,33 +199,65 @@ export function SearchCommandPalette() {
                   ))}
                 </div>
               </div>
+
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-2">
+                  Encyclopedia Sections
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { label: 'Nexus Explorer (2D Graph)', to: '/explorer' },
+                    { label: 'MCU Mysteries', to: '/mysteries' },
+                    { label: 'Post-Credit Scenes', to: '/post-credits' },
+                    { label: 'Comics vs. MCU', to: '/comics-vs-mcu' },
+                    { label: 'My Library & Spoilers', to: '/library' },
+                  ].map((dest) => (
+                    <button
+                      key={dest.to}
+                      type="button"
+                      onClick={() => {
+                        setIsSearchOpen(false);
+                        navigate(dest.to);
+                      }}
+                      className="px-3 py-1.5 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 text-zinc-800 dark:text-zinc-200 transition-colors"
+                    >
+                      {dest.label} →
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           ) : results.length > 0 ? (
             <div className="space-y-1">
-              {results.map((item) => (
-                <button
-                  key={`${item.category}-${item.slug}`}
-                  type="button"
-                  onClick={() => handleSelect(item)}
-                  className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left hover:bg-black/5 dark:hover:bg-white/10 transition-colors group"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: item.accentColor }}
-                    />
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-zinc-950 dark:text-white truncate">
-                        {item.title}
-                      </div>
-                      <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
-                        {item.category} · {item.subtitle}
+              {results.map((item) => {
+                const spoiled =
+                  (item.category === 'Production' || item.category === 'Upcoming') &&
+                  isSlugSpoiled(item.slug);
+                return (
+                  <button
+                    key={`${item.category}-${item.slug}`}
+                    type="button"
+                    onClick={() => handleSelect(item)}
+                    className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left hover:bg-black/5 dark:hover:bg-white/10 transition-colors group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: item.accentColor }}
+                      />
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-zinc-950 dark:text-white truncate">
+                          {item.title}
+                        </div>
+                        <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                          {item.category} · {spoiled ? 'Spoiler-guarded entry' : item.subtitle}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white shrink-0 transition-transform group-hover:translate-x-0.5" />
-                </button>
-              ))}
+                    <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white shrink-0 transition-transform group-hover:translate-x-0.5" />
+                  </button>
+                );
+              })}
             </div>
           ) : (
             <div className="py-8 text-center space-y-3">

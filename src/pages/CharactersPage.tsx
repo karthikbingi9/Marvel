@@ -1,6 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Search, Shield, Sparkles, Swords } from 'lucide-react';
-import { CHARACTERS, PRODUCTIONS } from '../data/index';
+import { ArrowLeft, Cpu, GitFork, Search, Shield, Sparkles, Swords } from 'lucide-react';
+import {
+  CHARACTER_FAMILY_TREES,
+  CHARACTERS,
+  PRODUCTIONS,
+  TECH_EVOLUTION_TIMELINE,
+} from '../data/index';
 import { useNexus } from '../context/NexusContext';
 import type { Character, CharacterCategory, RelationshipType } from '../types/mcu';
 
@@ -161,6 +166,7 @@ export function CharactersPage({ slug }: { slug?: string }) {
   const { navigate, setActiveTheme } = useNexus();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<CharacterCategory | 'All'>('All');
+  const [selectedFamilyId, setSelectedFamilyId] = useState<string>(CHARACTER_FAMILY_TREES[0].id);
 
   const selectedCharacter = useMemo(
     () => (slug ? CHARACTERS.find((c) => c.slug === slug) : undefined),
@@ -366,6 +372,100 @@ export function CharactersPage({ slug }: { slug?: string }) {
                 </div>
               )}
             </section>
+
+            {/* Matching Family Lineage Tree & Tech Evolution */}
+            {(() => {
+              const matchingTree = CHARACTER_FAMILY_TREES.find(
+                (t) =>
+                  t.rootSlug === selectedCharacter.slug ||
+                  t.members.some((m) => m.slug === selectedCharacter.slug)
+              );
+              const matchingTech = TECH_EVOLUTION_TIMELINE.filter((tech) =>
+                tech.creator.toLowerCase().includes(selectedCharacter.name.split(' ')[0].toLowerCase())
+              );
+
+              return (
+                <>
+                  {matchingTree && (
+                    <section className="liquid-glass rounded-3xl p-6 sm:p-8 space-y-4">
+                      <div className="flex items-center gap-2">
+                        <GitFork className="w-4 h-4" style={{ color: matchingTree.accentColor }} />
+                        <h2 className="font-display font-bold text-xl text-zinc-950 dark:text-white">
+                          Family Tree: {matchingTree.lineageName}
+                        </h2>
+                      </div>
+                      <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                        {matchingTree.summary}
+                      </p>
+                      <div className="space-y-3">
+                        {[1, 2, 3, 4].map((gen) => {
+                          const genMembers = matchingTree.members.filter((m) => m.generation === gen);
+                          if (genMembers.length === 0) return null;
+                          return (
+                            <div key={gen} className="space-y-1.5">
+                              <div className="text-[10px] font-mono-data uppercase text-zinc-500">
+                                Generation {gen}
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                {genMembers.map((m) => (
+                                  <button
+                                    key={m.name}
+                                    type="button"
+                                    disabled={!m.slug}
+                                    onClick={() => m.slug && navigate(`/characters/${m.slug}`)}
+                                    className={`rounded-2xl p-3 text-left border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/[0.03] ${
+                                      m.slug ? 'hover:bg-zinc-100 dark:hover:bg-white/10' : 'cursor-default'
+                                    }`}
+                                  >
+                                    <div className="text-[11px] font-mono-data" style={{ color: matchingTree.accentColor }}>
+                                      {m.relation}
+                                    </div>
+                                    <div className="font-semibold text-sm text-zinc-950 dark:text-white">
+                                      {m.name}
+                                    </div>
+                                    <div className="text-xs text-zinc-500 mt-0.5">{m.note}</div>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  )}
+
+                  {matchingTech.length > 0 && (
+                    <section className="liquid-glass rounded-3xl p-6 sm:p-8 space-y-4">
+                      <div className="flex items-center gap-2">
+                        <Cpu className="w-4 h-4" style={{ color: selectedCharacter.accentColor }} />
+                        <h2 className="font-display font-bold text-xl text-zinc-950 dark:text-white">
+                          Suit, Armor & Tech Evolution
+                        </h2>
+                      </div>
+                      <div className="space-y-2.5">
+                        {matchingTech.map((tech) => (
+                          <div
+                            key={tech.id}
+                            className="rounded-2xl p-4 bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/10 space-y-1.5"
+                          >
+                            <div className="flex items-center justify-between text-[11px] font-mono-data text-zinc-500">
+                              <span>{tech.family}</span>
+                              <span>{tech.yearLabel}</span>
+                            </div>
+                            <div className="font-semibold text-sm text-zinc-950 dark:text-white">
+                              {tech.designation}
+                            </div>
+                            <div className="text-xs text-zinc-600 dark:text-zinc-400">
+                              {tech.keyBreakthroughs.join(' · ')}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+                </>
+              );
+            })()}
           </div>
 
           {/* Right Sidebar: Power Stats, Equipment, Affiliations, Appearances */}
@@ -567,6 +667,92 @@ export function CharactersPage({ slug }: { slug?: string }) {
           </button>
         ))}
       </div>
+
+      {/* INTERACTIVE MCU FAMILY TREES */}
+      <section className="liquid-glass rounded-3xl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-zinc-200 dark:border-white/10 pb-5">
+          <div>
+            <div className="text-xs font-mono-data uppercase tracking-widest text-zinc-500 flex items-center gap-1.5">
+              <GitFork className="w-3.5 h-3.5" />
+              <span>Multi-Generation Character Lineages</span>
+            </div>
+            <h2 className="font-display font-bold text-2xl sm:text-3xl text-zinc-950 dark:text-white mt-1">
+              MCU Family Trees
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {CHARACTER_FAMILY_TREES.map((tree) => (
+              <button
+                key={tree.id}
+                type="button"
+                onClick={() => setSelectedFamilyId(tree.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                  selectedFamilyId === tree.id
+                    ? 'text-white'
+                    : 'bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-zinc-300'
+                }`}
+                style={
+                  selectedFamilyId === tree.id
+                    ? { backgroundColor: tree.accentColor }
+                    : undefined
+                }
+              >
+                {tree.lineageName}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {(() => {
+          const tree =
+            CHARACTER_FAMILY_TREES.find((t) => t.id === selectedFamilyId) ??
+            CHARACTER_FAMILY_TREES[0];
+          return (
+            <div className="space-y-4">
+              <p className="text-sm text-zinc-600 dark:text-zinc-300">{tree.summary}</p>
+              <div className="space-y-4">
+                {[1, 2, 3, 4].map((gen) => {
+                  const members = tree.members.filter((m) => m.generation === gen);
+                  if (members.length === 0) return null;
+                  return (
+                    <div key={gen} className="space-y-2">
+                      <div className="text-[11px] font-mono-data uppercase text-zinc-500">
+                        Generation {gen}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {members.map((m) => (
+                          <button
+                            key={m.name}
+                            type="button"
+                            disabled={!m.slug}
+                            onClick={() => m.slug && navigate(`/characters/${m.slug}`)}
+                            className={`rounded-2xl p-4 text-left border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/[0.03] ${
+                              m.slug ? 'hover:bg-zinc-100 dark:hover:bg-white/10' : 'cursor-default'
+                            }`}
+                          >
+                            <div className="text-[11px] font-mono-data font-semibold" style={{ color: tree.accentColor }}>
+                              {m.relation}
+                            </div>
+                            <div className="font-display font-bold text-base text-zinc-950 dark:text-white mt-0.5">
+                              {m.name}
+                            </div>
+                            <p className="text-xs text-zinc-500 mt-1 leading-relaxed">{m.note}</p>
+                            {m.slug && (
+                              <span className="inline-block text-[11px] font-semibold mt-2" style={{ color: tree.accentColor }}>
+                                Open Character Profile →
+                              </span>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
+      </section>
     </div>
   );
 }

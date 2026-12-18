@@ -6,7 +6,9 @@ import {
   ChevronRight,
   Compass,
   Film,
+  HelpCircle,
   Layers,
+  Network,
   RefreshCw,
   Shield,
   Sparkles,
@@ -15,6 +17,7 @@ import {
 import {
   CHARACTERS,
   MCU_FACTS,
+  MCU_MYSTERIES,
   MULTIVERSE_NODES,
   PRODUCTIONS,
   TIMELINE_EVENTS,
@@ -22,6 +25,7 @@ import {
 } from '../data/index';
 import { useNexus } from '../context/NexusContext';
 import { PosterArtwork } from '../components/PosterArtwork';
+import { CinematicModeOverlay } from '../components/CinematicModeOverlay';
 import { formatRuntime, hexToRgba } from '../utils/mcuLogic';
 import type { McuPhase, McuSaga } from '../types/mcu';
 
@@ -117,6 +121,7 @@ export function HomePage() {
   const [slideIdx, setSlideIdx] = useState(0);
   const [selectedSaga, setSelectedSaga] = useState<McuSaga>('The Infinity Saga');
   const [factIdx, setFactIdx] = useState(0);
+  const [cinematicOpen, setCinematicOpen] = useState(false);
 
   const activeSlide = HERO_SLIDES[slideIdx];
   const activeSlideProd = useMemo(
@@ -212,7 +217,7 @@ export function HomePage() {
         />
 
         <div className="relative z-10 mx-auto max-w-[1420px] h-full px-4 sm:px-6 pt-24 pb-12 flex flex-col justify-end">
-          <div className="max-w-3xl space-y-5">
+          <div className="max-w-4xl space-y-5">
             <div
               className="text-xs font-mono-data uppercase tracking-[0.22em]"
               style={{ color: activeSlideProd.theme.secondary }}
@@ -228,11 +233,11 @@ export function HomePage() {
               {activeSlide.subheadline}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => navigate(`/productions/${activeSlideProd.slug}`)}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white transition-transform hover:scale-[1.02]"
+                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-sm font-semibold text-white transition-transform hover:scale-[1.02]"
                 style={{ backgroundColor: activeSlideProd.theme.primary }}
               >
                 <span>Open Production Dossier</span>
@@ -242,7 +247,7 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={() => navigate('/timeline')}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white liquid-glass hover:bg-white/15"
+                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-sm font-semibold text-white bg-black/50 backdrop-blur-md border border-white/25 hover:bg-black/70 transition-colors"
               >
                 <Compass className="w-4 h-4" />
                 <span>Explore Timeline</span>
@@ -250,8 +255,17 @@ export function HomePage() {
 
               <button
                 type="button"
+                onClick={() => setCinematicOpen(true)}
+                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-sm font-semibold text-white bg-black/50 backdrop-blur-md border border-white/25 hover:bg-black/70 transition-colors"
+              >
+                <Film className="w-4 h-4" style={{ color: activeSlideProd.theme.secondary }} />
+                <span>Cinematic Mode</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => navigate('/nexus-ai')}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-zinc-200 border border-white/20 hover:border-white/40 hover:text-white transition-colors"
+                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-sm font-semibold text-zinc-100 bg-black/35 backdrop-blur-md border border-white/20 hover:border-white/45 hover:text-white transition-colors"
               >
                 <Sparkles className="w-4 h-4" style={{ color: activeSlideProd.theme.secondary }} />
                 <span>Ask NEXUS AI</span>
@@ -817,7 +831,93 @@ export function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* NEXUS GRAPH, MYSTERIES, POST-CREDITS & COMICS ARCHIVE */}
+        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button
+            type="button"
+            onClick={() => navigate('/explorer')}
+            className="liquid-glass liquid-glass-interactive rounded-3xl p-6 text-left flex flex-col justify-between space-y-4"
+          >
+            <div className="space-y-2">
+              <Network className="w-5 h-5" style={{ color: 'var(--accent-primary)' }} />
+              <div className="font-display font-bold text-xl text-zinc-950 dark:text-white">
+                Nexus Explorer (2D Graph)
+              </div>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Explore interactive character, artifact, reality, and production links with a shortest-path connection finder.
+              </p>
+            </div>
+            <div className="text-xs font-semibold" style={{ color: 'var(--accent-primary)' }}>
+              Launch Graph Explorer →
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('/mysteries')}
+            className="liquid-glass liquid-glass-interactive rounded-3xl p-6 text-left flex flex-col justify-between space-y-4"
+          >
+            <div className="space-y-2">
+              <HelpCircle className="w-5 h-5 text-amber-500" />
+              <div className="font-display font-bold text-xl text-zinc-950 dark:text-white">
+                MCU Mysteries Dossier
+              </div>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Inspect {MCU_MYSTERIES.length} unresolved storylines—from the Ten Rings beacon to Earth-828’s arrival.
+              </p>
+            </div>
+            <div className="text-xs font-semibold text-amber-500">
+              Open Mysteries Archive →
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('/post-credits')}
+            className="liquid-glass liquid-glass-interactive rounded-3xl p-6 text-left flex flex-col justify-between space-y-4"
+          >
+            <div className="space-y-2">
+              <Film className="w-5 h-5 text-sky-500" />
+              <div className="font-display font-bold text-xl text-zinc-950 dark:text-white">
+                Post-Credit Scene Library
+              </div>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Spoiler-guarded catalog of every mid-credit and post-credit stinger with canon significance notes.
+              </p>
+            </div>
+            <div className="text-xs font-semibold text-sky-500">
+              Browse Stinger Index →
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('/comics-vs-mcu')}
+            className="liquid-glass liquid-glass-interactive rounded-3xl p-6 text-left flex flex-col justify-between space-y-4"
+          >
+            <div className="space-y-2">
+              <Sparkles className="w-5 h-5 text-purple-500" />
+              <div className="font-display font-bold text-xl text-zinc-950 dark:text-white">
+                Comics vs. MCU Archive
+              </div>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Compare Earth-199999 adaptations directly against landmark Marvel Comics runs and citations.
+              </p>
+            </div>
+            <div className="text-xs font-semibold text-purple-500">
+              Compare Adaptations →
+            </div>
+          </button>
+        </section>
       </div>
+
+      {cinematicOpen && (
+        <CinematicModeOverlay
+          production={activeSlideProd}
+          onClose={() => setCinematicOpen(false)}
+        />
+      )}
     </div>
   );
 }

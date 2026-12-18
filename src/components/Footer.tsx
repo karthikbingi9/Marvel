@@ -1,6 +1,12 @@
 import React from 'react';
 import { useNexus } from '../context/NexusContext';
-import { PRODUCTIONS, CHARACTERS, TIMELINE_EVENTS, MULTIVERSE_NODES } from '../data/index';
+import {
+  PRODUCTIONS,
+  CHARACTERS,
+  TIMELINE_EVENTS,
+  MULTIVERSE_NODES,
+  MCU_MYSTERIES,
+} from '../data/index';
 
 export function Footer() {
   const { navigate } = useNexus();
@@ -25,10 +31,11 @@ export function Footer() {
             </div>
             <p className="text-sm text-zinc-600 dark:text-zinc-400 max-w-md leading-relaxed">
               Interactive digital encyclopedia indexing the Marvel Cinematic Universe across Phases 1–6,
-              historical eras, branching timelines, characters, artifacts, and verified multiverse lore.
+              historical eras, branching timelines, characters, mysteries, artifacts, and verified multiverse lore.
             </p>
             <div className="text-xs font-mono-data text-zinc-500">
-              {PRODUCTIONS.length} Productions · {CHARACTERS.length} Characters · {TIMELINE_EVENTS.length} Events · {MULTIVERSE_NODES.length} Realities
+              {PRODUCTIONS.length} Productions · {CHARACTERS.length} Characters · {TIMELINE_EVENTS.length} Events ·{' '}
+              {MULTIVERSE_NODES.length} Realities · {MCU_MYSTERIES.length} Mysteries
             </div>
           </div>
 
@@ -49,12 +56,22 @@ export function Footer() {
               </li>
               <li>
                 <button type="button" onClick={() => navigate('/characters')} className="hover:underline">
-                  Character Profiles & Graph
+                  Character Profiles & Family Trees
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => navigate('/events')} className="hover:underline">
-                  Historical Events & Causality
+                <button type="button" onClick={() => navigate('/mysteries')} className="hover:underline">
+                  MCU Mysteries Dossier
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => navigate('/post-credits')} className="hover:underline">
+                  Post-Credit Scene Library
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => navigate('/comics-vs-mcu')} className="hover:underline">
+                  Comics vs. MCU Archive
                 </button>
               </li>
             </ul>
@@ -66,23 +83,33 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
               <li>
+                <button type="button" onClick={() => navigate('/explorer')} className="hover:underline">
+                  Nexus Explorer (2D Graph)
+                </button>
+              </li>
+              <li>
                 <button type="button" onClick={() => navigate('/multiverse')} className="hover:underline">
                   3D Multiverse Explorer
                 </button>
               </li>
               <li>
                 <button type="button" onClick={() => navigate('/artifacts')} className="hover:underline">
-                  Infinity Stones & Artifacts
+                  Infinity Stones & Tech Evolution
                 </button>
               </li>
               <li>
                 <button type="button" onClick={() => navigate('/watch-guide')} className="hover:underline">
-                  12 Watch Order Guides
+                  Watch Order & Episode Guides
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => navigate('/nexus-ai')} className="hover:underline">
-                  NEXUS AI Historian
+                <button type="button" onClick={() => navigate('/library')} className="hover:underline">
+                  My Library, Spoilers & Backups
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => navigate('/admin')} className="hover:underline">
+                  Database Coverage & Admin
                 </button>
               </li>
             </ul>

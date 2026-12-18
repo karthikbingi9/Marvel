@@ -11,5 +11,10 @@
   <url><loc>/watch-guide</loc><priority>0.9</priority></url>
   <url><loc>/upcoming</loc><priority>0.8</priority></url>
   <url><loc>/interactive</loc><priority>0.8</priority></url>
+  <url><loc>/explorer</loc><priority>0.9</priority></url>
+  <url><loc>/mysteries</loc><priority>0.8</priority></url>
+  <url><loc>/post-credits</loc><priority>0.8</priority></url>
+  <url><loc>/comics-vs-mcu</loc><priority>0.8</priority></url>
+  <url><loc>/library</loc><priority>0.8</priority></url>
   <url><loc>/nexus-ai</loc><priority>0.8</priority></url>
 </urlset>
